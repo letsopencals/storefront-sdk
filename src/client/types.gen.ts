@@ -32,11 +32,6 @@ export type CollectionMeta = {
 };
 
 /**
- * Language code for this translation
- */
-export type LanguageCode = 'af' | 'ak' | 'am' | 'ar' | 'as' | 'az' | 'be' | 'bg' | 'bm' | 'bn' | 'bo' | 'br' | 'bs' | 'ca' | 'ce' | 'cs' | 'cu' | 'cy' | 'da' | 'de' | 'dz' | 'ee' | 'el' | 'en' | 'eo' | 'es' | 'et' | 'eu' | 'fa' | 'ff' | 'fi' | 'fo' | 'fr' | 'fy' | 'ga' | 'gd' | 'gl' | 'gu' | 'gv' | 'ha' | 'he' | 'hi' | 'hr' | 'hu' | 'hy' | 'ia' | 'id' | 'ig' | 'ii' | 'is' | 'it' | 'ja' | 'jv' | 'ka' | 'ki' | 'kk' | 'kl' | 'km' | 'kn' | 'ko' | 'ks' | 'ku' | 'kw' | 'ky' | 'lb' | 'lg' | 'ln' | 'lo' | 'lt' | 'lu' | 'lv' | 'mg' | 'mi' | 'mk' | 'ml' | 'mn' | 'mr' | 'ms' | 'mt' | 'my' | 'nb' | 'nd' | 'ne' | 'nl' | 'nn' | 'no' | 'om' | 'or' | 'os' | 'pa' | 'pl' | 'ps' | 'pt' | 'pt_br' | 'pt_pt' | 'qu' | 'rm' | 'rn' | 'ro' | 'ru' | 'rw' | 'sd' | 'se' | 'sg' | 'si' | 'sk' | 'sl' | 'sn' | 'so' | 'sq' | 'sr' | 'su' | 'sv' | 'sw' | 'ta' | 'te' | 'tg' | 'th' | 'ti' | 'tk' | 'to' | 'tr' | 'tt' | 'ug' | 'uk' | 'ur' | 'uz' | 'vi' | 'vo' | 'wo' | 'xh' | 'yi' | 'yo' | 'zh' | 'zh_cn' | 'zh_tw' | 'zu';
-
-/**
  * Current status of the appointment
  */
 export type AppointmentStatusType = 'pending' | 'scheduled' | 'completed' | 'canceled';
@@ -45,6 +40,11 @@ export type AppointmentStatusType = 'pending' | 'scheduled' | 'completed' | 'can
  * Indicates who created the appointment (customer or merchant)
  */
 export type AppointmentCreatedByEnum = 'customer' | 'merchant';
+
+/**
+ * Language code for this translation
+ */
+export type LanguageCode = 'af' | 'ak' | 'am' | 'ar' | 'as' | 'az' | 'be' | 'bg' | 'bm' | 'bn' | 'bo' | 'br' | 'bs' | 'ca' | 'ce' | 'cs' | 'cu' | 'cy' | 'da' | 'de' | 'dz' | 'ee' | 'el' | 'en' | 'eo' | 'es' | 'et' | 'eu' | 'fa' | 'ff' | 'fi' | 'fo' | 'fr' | 'fy' | 'ga' | 'gd' | 'gl' | 'gu' | 'gv' | 'ha' | 'he' | 'hi' | 'hr' | 'hu' | 'hy' | 'ia' | 'id' | 'ig' | 'ii' | 'is' | 'it' | 'ja' | 'jv' | 'ka' | 'ki' | 'kk' | 'kl' | 'km' | 'kn' | 'ko' | 'ks' | 'ku' | 'kw' | 'ky' | 'lb' | 'lg' | 'ln' | 'lo' | 'lt' | 'lu' | 'lv' | 'mg' | 'mi' | 'mk' | 'ml' | 'mn' | 'mr' | 'ms' | 'mt' | 'my' | 'nb' | 'nd' | 'ne' | 'nl' | 'nn' | 'no' | 'om' | 'or' | 'os' | 'pa' | 'pl' | 'ps' | 'pt' | 'pt_br' | 'pt_pt' | 'qu' | 'rm' | 'rn' | 'ro' | 'ru' | 'rw' | 'sd' | 'se' | 'sg' | 'si' | 'sk' | 'sl' | 'sn' | 'so' | 'sq' | 'sr' | 'su' | 'sv' | 'sw' | 'ta' | 'te' | 'tg' | 'th' | 'ti' | 'tk' | 'to' | 'tr' | 'tt' | 'ug' | 'uk' | 'ur' | 'uz' | 'vi' | 'vo' | 'wo' | 'xh' | 'yi' | 'yo' | 'zh' | 'zh_cn' | 'zh_tw' | 'zu';
 
 /**
  * Why the order was cancelled (unpaid, not_approved, declined, external, customer).
@@ -229,6 +229,11 @@ export type NewAppointmentCustomer = {
  */
 export type StorefrontAppointmentPendingReason = 'awaiting_payment' | 'awaiting_approval';
 
+/**
+ * A payment provider: stripe (card), cash, bank_transfer, shopify, stripe_invoice (Stripe-hosted invoice paid after booking) or no_payment_required (nothing to collect).
+ */
+export type PaymentProviderName = 'stripe' | 'cash' | 'bank_transfer' | 'shopify' | 'stripe_invoice' | 'no_payment_required';
+
 export type QuestionAnswer = {
     /**
      * ID of the feedback question
@@ -247,11 +252,6 @@ export type QuestionAnswer = {
      */
     fileIds?: Array<string>;
 };
-
-/**
- * A payment provider: stripe (card), cash, bank_transfer, shopify, stripe_invoice (Stripe-hosted invoice paid after booking) or no_payment_required (nothing to collect).
- */
-export type PaymentProviderName = 'stripe' | 'cash' | 'bank_transfer' | 'shopify' | 'stripe_invoice' | 'no_payment_required';
 
 /**
  * Machine-readable reason. 409 CART_ALREADY_CHECKED_OUT: the cart already became an order (see `orderId`); start a new cart. 409 CART_EXPIRED: the reserved times were released and at least one is gone; start a new booking. 409 CHECKOUT_IN_PROGRESS: another submit of this cart is placing its order; retry shortly. 402 PAYMENT_NOT_AUTHORIZED: the card payment was not authorised (see `paymentStatus`); confirm the payment or use another card, then submit again. 400 PAYMENT_PROVIDER_UNAVAILABLE: the store has not enabled this payment method. 400 PAYMENT_REFERENCE_MISMATCH: the PaymentIntent sent at submit does not belong to this checkout; restart checkout.
@@ -1470,6 +1470,135 @@ export type AppointmentCreatedGuest = {
     createdAt: string;
 };
 
+export type NestedMarketingConsent = {
+    /**
+     * Unique identifier of the marketing consent row
+     */
+    id?: string;
+    /**
+     * ID of the store that owns this consent
+     */
+    storeId?: string;
+    /**
+     * ID of the customer this consent belongs to
+     */
+    customerId?: string;
+    /**
+     * ID of the customer address this consent is attached to
+     */
+    customerAddressId?: string;
+    emailState?: MarketingConsentState;
+    /**
+     * When the email consent state last changed
+     */
+    emailUpdatedAt?: string | null;
+    smsState?: MarketingConsentState;
+    /**
+     * When the SMS consent state last changed
+     */
+    smsUpdatedAt?: string | null;
+    whatsappState?: MarketingConsentState;
+    /**
+     * When the WhatsApp consent state last changed
+     */
+    whatsappUpdatedAt?: string | null;
+    /**
+     * When the consent row was created
+     */
+    createdAt?: string;
+    /**
+     * When the consent row was last updated
+     */
+    updatedAt?: string | null;
+};
+
+export type NestedCustomerAddress = {
+    /**
+     * Unique identifier of the address
+     */
+    id?: string;
+    /**
+     * ID of the store that owns this address
+     */
+    storeId?: string;
+    /**
+     * ID of the customer this address belongs to; null for an address linked to a single booking only
+     */
+    customerId?: string | null;
+    /**
+     * First name of the bill-to party
+     */
+    firstName?: string | null;
+    /**
+     * Last name of the bill-to party
+     */
+    lastName?: string | null;
+    /**
+     * Company name
+     */
+    companyName?: string | null;
+    /**
+     * Tax registration identifier (VAT / GST / ABN / EIN / …) of the party at this address
+     */
+    taxRegistrationId?: string | null;
+    /**
+     * First line of the address
+     */
+    addressLine1?: string | null;
+    /**
+     * Second line of the address
+     */
+    addressLine2?: string | null;
+    /**
+     * City
+     */
+    city?: string | null;
+    /**
+     * State/province
+     */
+    state?: string | null;
+    /**
+     * Postal/zip code
+     */
+    postalCode?: string | null;
+    /**
+     * Country
+     */
+    country?: string | null;
+    /**
+     * Contact email for this address
+     */
+    email?: string | null;
+    /**
+     * Contact phone number for this address
+     */
+    phone?: string | null;
+    /**
+     * Whether this is the default address for the customer
+     */
+    isDefault?: boolean;
+    /**
+     * When the address was created
+     */
+    createdAt?: string;
+    /**
+     * When the address was last updated
+     */
+    updatedAt?: string | null;
+    /**
+     * When the record was deleted
+     */
+    deletedAt?: string | null;
+    /**
+     * Marketing consent recorded for this address
+     */
+    marketingConsent?: NestedMarketingConsent | null;
+    /**
+     * Address street lines formatted as a single line
+     */
+    formattedAddress?: string;
+};
+
 export type AppointmentCreatedCustomer = {
     /**
      * Unique identifier of the customer
@@ -1524,6 +1653,1574 @@ export type AppointmentCreatedCustomer = {
      * Indicates whether customer password is set
      */
     isPasswordSet: boolean;
+    /**
+     * The customer's default saved address, if they have one
+     */
+    defaultAddress?: NestedCustomerAddress | null;
+};
+
+export type NestedCustomer = {
+    /**
+     * Unique identifier of the customer
+     */
+    id?: string;
+    /**
+     * External customer identifier from integrated system
+     */
+    externalId?: string | null;
+    /**
+     * Customer first name
+     */
+    firstName?: string | null;
+    /**
+     * Customer last name
+     */
+    lastName?: string | null;
+    /**
+     * Customer email address
+     */
+    email?: string | null;
+    /**
+     * Customer phone number
+     */
+    phone?: string | null;
+    /**
+     * ID of the store that owns this customer record
+     */
+    storeId?: string;
+    language?: LanguageCode;
+    /**
+     * Date when the customer record was created
+     */
+    createdAt?: string;
+    /**
+     * Date when the customer record was last updated
+     */
+    updatedAt?: string | null;
+    /**
+     * Date and time when the customer verified email
+     */
+    emailVerifiedAt?: string | null;
+    /**
+     * Date and time when the order was soft-deleted
+     */
+    deletedAt?: string | null;
+    /**
+     * The customer's saved addresses
+     */
+    addresses?: Array<NestedCustomerAddress>;
+    /**
+     * The customer's default saved address
+     */
+    defaultAddress?: NestedCustomerAddress | null;
+    /**
+     * Indicates whether customer email is verified
+     */
+    isEmailVerified?: boolean;
+    /**
+     * Indicates whether customer password is set
+     */
+    isPasswordSet?: boolean;
+};
+
+export type NestedDeliveryAddress = {
+    /**
+     * Unique identifier of the address
+     */
+    id?: string;
+    /**
+     * ID of the store that owns this address
+     */
+    storeId?: string;
+    /**
+     * ID of the customer this address belongs to
+     */
+    customerId?: string | null;
+    /**
+     * First name of the party
+     */
+    firstName?: string | null;
+    /**
+     * Last name of the party
+     */
+    lastName?: string | null;
+    /**
+     * Company name
+     */
+    companyName?: string | null;
+    /**
+     * First line of the address
+     */
+    addressLine1?: string | null;
+    /**
+     * Second line of the address
+     */
+    addressLine2?: string | null;
+    /**
+     * City
+     */
+    city?: string | null;
+    /**
+     * State/province
+     */
+    state?: string | null;
+    /**
+     * Postal/zip code
+     */
+    postalCode?: string | null;
+    /**
+     * Country
+     */
+    country?: string | null;
+    /**
+     * Contact email for this address
+     */
+    email?: string | null;
+    /**
+     * Contact phone number for this address
+     */
+    phone?: string | null;
+    /**
+     * Whether this is the default address for the customer
+     */
+    isDefault?: boolean;
+    /**
+     * When the address was created
+     */
+    createdAt?: string;
+    /**
+     * When the address was last updated
+     */
+    updatedAt?: string | null;
+    /**
+     * When the record was deleted
+     */
+    deletedAt?: string | null;
+    /**
+     * Marketing consent recorded for this address
+     */
+    marketingConsent?: NestedMarketingConsent | null;
+    /**
+     * Address street lines formatted as a single line
+     */
+    formattedAddress?: string;
+};
+
+export type NestedImage = {
+    /**
+     * Unique identifier
+     */
+    id?: string;
+    /**
+     * External identifier for the image (e.g., from storage provider)
+     */
+    externalId?: string | null;
+    /**
+     * URL where the image can be accessed
+     */
+    url?: string;
+    /**
+     * Original filename of the uploaded image
+     */
+    filename?: string | null;
+    /**
+     * MIME type of the image
+     */
+    mime?: string | null;
+    /**
+     * Creation timestamp
+     */
+    createdAt?: string;
+    /**
+     * Last update timestamp
+     */
+    updatedAt?: string | null;
+    /**
+     * Soft deletion timestamp
+     */
+    deletedAt?: string | null;
+    /**
+     * ID of the store that owns this image
+     */
+    storeId?: string | null;
+};
+
+export type NestedProduct = {
+    /**
+     * Unique identifier for the product
+     */
+    id?: string;
+    /**
+     * ID of the product
+     */
+    productId?: string;
+    /**
+     * External platform product ID (e.g. Shopify Product ID)
+     */
+    externalId?: string | null;
+    /**
+     * External platform variant ID (e.g. Shopify Variant ID)
+     */
+    externalVariantId?: string | null;
+    /**
+     * ID of the store that owns this product
+     */
+    storeId?: string;
+    /**
+     * URL-friendly slug for the product (unique per store)
+     */
+    slug?: string;
+    /**
+     * ID of the schedule associated with this product
+     */
+    scheduleId?: string | null;
+    /**
+     * ID of the product pool this product belongs to (controls overlap prevention)
+     */
+    productPoolId?: string | null;
+    /**
+     * Title of the product
+     */
+    title?: string | null;
+    /**
+     * Title of the specific product variant
+     */
+    variantTitle?: string | null;
+    /**
+     * Detailed description of the product
+     */
+    description?: string | null;
+    /**
+     * ID of the product image
+     */
+    imageId?: string | null;
+    /**
+     * Color code for displaying the product
+     */
+    color?: 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose';
+    /**
+     * Price of the product
+     */
+    price?: number;
+    /**
+     * Whether the product is taxable
+     */
+    taxable?: boolean;
+    /**
+     * Duration of the service in seconds
+     */
+    duration?: number;
+    /**
+     * Whether customers can customize the duration by selecting multiples of the base service duration (e.g., if base duration is 1 day, customers can book 1, 2, 3+ days)
+     */
+    allowCustomDuration?: boolean;
+    /**
+     * When allow_custom_duration=true, maximum duration allowed for multi-duration bookings in seconds (-1 for unlimited)
+     */
+    maxDuration?: number;
+    /**
+     * Maximum number of attendees allowed
+     */
+    maxAttendees?: number;
+    /**
+     * Maximum number of guests allowed per appointment. Null means unlimited.
+     */
+    maxGuests?: number | null;
+    /**
+     * Whether customers can invite guests to the appointment
+     */
+    allowGuests?: boolean;
+    /**
+     * Whether customers can reschedule their bookings
+     */
+    allowCustomerReschedule?: boolean;
+    /**
+     * Whether customers can cancel their bookings
+     */
+    allowCustomerCancel?: boolean;
+    /**
+     * Time in seconds before appointment when rescheduling is no longer allowed
+     */
+    rescheduleGap?: number | null;
+    /**
+     * Time in seconds before the appointment after which the customer can no longer cancel it online. Merchants can always cancel.
+     */
+    cancelGap?: number | null;
+    /**
+     * Buffer time in seconds required before this service
+     */
+    beforeGap?: number | null;
+    /**
+     * Buffer time in seconds required after this service
+     */
+    afterGap?: number | null;
+    /**
+     * When allow_custom_duration=true, whether appointments must start and end at fixed times (like fixed check-in/check-out times for multi-duration bookings)
+     */
+    fixedTimes?: boolean;
+    /**
+     * When allow_custom_duration=true and fixed_times=true, the fixed time when appointments must start (HH:MM:SS) - specified in the product's schedule timezone, or user settings timezone if no schedule is assigned
+     */
+    fixedStartTime?: string | null;
+    /**
+     * When allow_custom_duration=true and fixed_times=true, the fixed time when appointments must end (HH:MM:SS) - specified in the product's schedule timezone, or user settings timezone if no schedule is assigned
+     */
+    fixedEndTime?: string | null;
+    /**
+     * How many days in advance bookings can be made
+     */
+    advanceScheduleThreshold?: number | null;
+    /**
+     * Whether to send confirmation emails for bookings
+     */
+    sendConfirmationEmail?: boolean;
+    /**
+     * Whether to send reminder emails before appointments
+     */
+    sendReminderEmail?: boolean;
+    /**
+     * Whether to send feedback request emails after appointments
+     */
+    sendFeedbackEmail?: boolean;
+    /**
+     * Whether to skip the checkout process for this product (Shopify merchants only)
+     */
+    skipCheckout?: boolean;
+    /**
+     * Current status of the product
+     */
+    status?: 'active' | 'inactive';
+    /**
+     * Timestamp when the product was created
+     */
+    createdAt?: string;
+    /**
+     * Timestamp when the product was last updated
+     */
+    updatedAt?: string | null;
+    /**
+     * Timestamp when the product was deleted (for soft deletes)
+     */
+    deletedAt?: string | null;
+    /**
+     * Primary image of the product
+     */
+    image?: NestedImage | null;
+    /**
+     * Images
+     */
+    images?: Array<NestedImage>;
+};
+
+export type NestedStaffMember = {
+    /**
+     * Unique identifier of the staff member
+     */
+    id?: string;
+    /**
+     * ID of the store that owns this staff member record
+     */
+    storeId?: string;
+    /**
+     * ID of the schedule assigned to this staff member, defines their availability
+     */
+    scheduleId?: string | null;
+    /**
+     * ID of the image associated with this staff member
+     */
+    imageId?: string | null;
+    /**
+     * First name of the staff member
+     */
+    firstName?: string | null;
+    /**
+     * Last name of the staff member
+     */
+    lastName?: string | null;
+    /**
+     * URL-friendly slug for the staff member (unique per store)
+     */
+    slug?: string;
+    /**
+     * Date and time when the staff member was created
+     */
+    createdAt?: string;
+    /**
+     * Date and time when the staff member was last updated
+     */
+    updatedAt?: string | null;
+    /**
+     * Date and time when the staff member was soft deleted
+     */
+    deletedAt?: string | null;
+    /**
+     * Profile image of the staff member
+     */
+    image?: NestedImage | null;
+};
+
+export type NestedLocation = {
+    /**
+     * Unique identifier of the location
+     */
+    id?: string;
+    /**
+     * ID of the store that owns this location
+     */
+    storeId?: string;
+    /**
+     * ID of the schedule assigned to this location (if any)
+     */
+    scheduleId?: string | null;
+    /**
+     * Name of the location
+     */
+    title?: string | null;
+    /**
+     * Description of the location
+     */
+    description?: string | null;
+    /**
+     * URL-friendly slug for the location (unique per store)
+     */
+    slug?: string;
+    /**
+     * Type of location
+     */
+    type?: 'physical' | 'online' | 'delivery';
+    /**
+     * URL link for online locations
+     */
+    link?: string | null;
+    /**
+     * First line of address for physical locations
+     */
+    addressLine1?: string | null;
+    /**
+     * Second line of address for physical locations
+     */
+    addressLine2?: string | null;
+    /**
+     * City for physical locations
+     */
+    city?: string | null;
+    /**
+     * State/province for physical locations
+     */
+    state?: string | null;
+    /**
+     * Postal code for physical locations
+     */
+    postalCode?: string | null;
+    /**
+     * Country for physical locations
+     */
+    country?: string | null;
+    /**
+     * Merchant-defined display address that overrides the auto-formatted address (emails, booking page). Null falls back to the concatenated address fields.
+     */
+    displayAddress?: string | null;
+    /**
+     * Google Place ID for the physical address
+     */
+    addressPlaceId?: string | null;
+    /**
+     * Latitude in WGS84
+     */
+    latitude?: number | null;
+    /**
+     * Longitude in WGS84
+     */
+    longitude?: number | null;
+    /**
+     * Date when the location was created
+     */
+    createdAt?: string;
+    /**
+     * Date when the location was last updated
+     */
+    updatedAt?: string | null;
+    /**
+     * Date when the location was deleted (for soft deletes)
+     */
+    deletedAt?: string | null;
+    /**
+     * The formatted address string
+     */
+    address?: string | null;
+};
+
+export type NestedIntegration = {
+    /**
+     * Unique identifier of the integration
+     */
+    id?: string;
+    /**
+     * Kind of integration: `calendar` for a calendar event, `location` for an online meeting. A plain string, not a closed list: other kinds may be added.
+     */
+    type?: string;
+    /**
+     * Provider of the integration, for example `zoom`, `google-meet` or `google-calendar`
+     */
+    name?: string;
+    /**
+     * When the integration was created
+     */
+    createdAt?: string;
+    /**
+     * When the integration was last updated
+     */
+    updatedAt?: string | null;
+    /**
+     * When the integration was removed
+     */
+    deletedAt?: string | null;
+};
+
+export type NestedIntegratedCalendarAppointment = {
+    /**
+     * Unique identifier of the calendar event record
+     */
+    id?: string;
+    /**
+     * ID of the appointment
+     */
+    appointmentId?: string;
+    /**
+     * ID of the calendar integration
+     */
+    integrationId?: string;
+    /**
+     * ID of the event in the provider's calendar
+     */
+    externalAppointmentId?: string;
+    /**
+     * When the record was created
+     */
+    createdAt?: string;
+    /**
+     * When the record was updated
+     */
+    updatedAt?: string | null;
+    /**
+     * The calendar provider
+     */
+    integration?: NestedIntegration | null;
+};
+
+export type NestedIntegratedAppointmentLocationData = {
+    /**
+     * Link to join the meeting
+     */
+    address?: string;
+    /**
+     * Meeting password, when the provider sets one
+     */
+    password?: string | null;
+};
+
+export type NestedIntegratedAppointmentLocation = {
+    /**
+     * Unique identifier of the online meeting record
+     */
+    id?: string;
+    /**
+     * ID of the appointment
+     */
+    appointmentId?: string;
+    /**
+     * ID of the meeting integration
+     */
+    integrationId?: string;
+    /**
+     * ID of the meeting at the provider
+     */
+    externalLocationId?: string;
+    /**
+     * When the record was created
+     */
+    createdAt?: string;
+    /**
+     * When the record was updated
+     */
+    updatedAt?: string | null;
+    /**
+     * The meeting provider
+     */
+    integration?: NestedIntegration | null;
+    /**
+     * Meeting details from the provider; null when the provider returned none
+     */
+    data?: NestedIntegratedAppointmentLocationData | null;
+};
+
+export type NestedAddOn = {
+    /**
+     * Unique identifier for the add-on
+     */
+    id?: string;
+    /**
+     * External platform product ID (e.g. Shopify Product ID) for synced add-ons
+     */
+    externalId?: string | null;
+    /**
+     * External platform variant ID (e.g. Shopify Variant ID) for synced add-ons
+     */
+    externalVariantId?: string | null;
+    /**
+     * ID of the store that owns this add-on
+     */
+    storeId?: string;
+    /**
+     * URL-friendly slug for the add-on (unique per store)
+     */
+    slug?: string;
+    /**
+     * Title of the add-on
+     */
+    title?: string | null;
+    /**
+     * Detailed description of the add-on
+     */
+    description?: string | null;
+    /**
+     * ID of the primary image for the add-on
+     */
+    imageId?: string | null;
+    /**
+     * Color code used when displaying the add-on
+     */
+    color?: 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose';
+    /**
+     * Unit price of the add-on
+     */
+    price?: number;
+    /**
+     * Whether the add-on is taxable
+     */
+    taxable?: boolean;
+    /**
+     * When true, the add-on is charged per base-duration unit of the parent appointment. Quantity on the cart/order line item mirrors the parent CartItem.quantity (i.e., the booked duration units). Only meaningful for attached products with allowCustomDuration=true.
+     */
+    durationMultiplied?: boolean;
+    /**
+     * Maximum quantity a customer can pick for this add-on. Only applies to fixed add-ons (durationMultiplied=false). Null means unlimited.
+     */
+    maxQuantity?: number | null;
+    /**
+     * Current status of the add-on
+     */
+    status?: 'active' | 'inactive';
+    /**
+     * Timestamp when the add-on was created
+     */
+    createdAt?: string;
+    /**
+     * Timestamp when the add-on was last updated
+     */
+    updatedAt?: string | null;
+    /**
+     * Timestamp when the add-on was soft-deleted
+     */
+    deletedAt?: string | null;
+    /**
+     * Primary image of the add-on
+     */
+    image?: NestedImage | null;
+    /**
+     * Images
+     */
+    images?: Array<NestedImage>;
+};
+
+export type NestedAppointmentAddOn = {
+    /**
+     * Unique identifier
+     */
+    id?: string;
+    /**
+     * Appointment ID
+     */
+    appointmentId?: string;
+    /**
+     * Add-on ID
+     */
+    addOnId?: string;
+    /**
+     * Quantity of this add-on for the appointment
+     */
+    quantity?: number;
+    /**
+     * Created at timestamp
+     */
+    createdAt?: string;
+    /**
+     * The add-on details
+     */
+    addOn?: NestedAddOn | null;
+};
+
+export type NestedAppointmentGuest = {
+    /**
+     * Unique identifier
+     */
+    id?: string;
+    /**
+     * Appointment ID
+     */
+    appointmentId?: string;
+    /**
+     * Guest email address
+     */
+    email?: string;
+    /**
+     * Created at timestamp
+     */
+    createdAt?: string;
+};
+
+export type NestedAppointment = {
+    /**
+     * Unique identifier of the appointment
+     */
+    id?: string;
+    /**
+     * Generated appointment name for the user (starts at 1001 and increments)
+     */
+    name?: string;
+    /**
+     * ID of the service/product for this appointment
+     */
+    productId?: string;
+    /**
+     * ID of the staff member assigned to this appointment (if any)
+     */
+    staffMemberId?: string | null;
+    /**
+     * ID of the location where the appointment will take place (if any)
+     */
+    locationId?: string | null;
+    /**
+     * ID of the store that owns this appointment
+     */
+    storeId?: string;
+    /**
+     * ID of the customer who booked the appointment
+     */
+    customerId?: string | null;
+    /**
+     * Start date and time of the appointment (UTC timezone)
+     */
+    from?: string;
+    /**
+     * End date and time of the appointment (UTC timezone)
+     */
+    to?: string;
+    /**
+     * ID of the linked service/delivery address
+     */
+    addressId?: string | null;
+    status?: AppointmentStatusType;
+    pendingReason?: StorefrontAppointmentPendingReason | null;
+    /**
+     * Why the appointment was cancelled (e.g. unpaid, not_approved, declined, order_cancelled). Null when it was cancelled without a recorded reason or is not cancelled.
+     */
+    cancelReason?: string | null;
+    createdBy?: AppointmentCreatedByEnum;
+    /**
+     * Date and time when reminder was sent to the customer
+     */
+    reminderSentAt?: string | null;
+    /**
+     * Number of people attending the appointment
+     */
+    numberOfAttendees?: number;
+    /**
+     * Custom key-value attributes (strings) attached to the appointment. Max 250 entries.
+     */
+    customAttributes?: {
+        [key: string]: string;
+    } | null;
+    /**
+     * Date and time when the appointment was created
+     */
+    createdAt?: string;
+    /**
+     * Date and time when the appointment was last updated
+     */
+    updatedAt?: string | null;
+    /**
+     * Date and time when the appointment was soft-deleted
+     */
+    deletedAt?: string | null;
+    /**
+     * Service/product details for this appointment
+     */
+    product?: NestedProduct | null;
+    /**
+     * Customer who booked the appointment
+     */
+    customer?: NestedCustomer | null;
+    /**
+     * Staff member assigned to this appointment
+     */
+    staffMember?: NestedStaffMember | null;
+    /**
+     * Location where the appointment will take place
+     */
+    location?: NestedLocation | null;
+    /**
+     * Linked service/delivery address (DELIVERY locations)
+     */
+    deliveryAddress?: NestedDeliveryAddress | null;
+    /**
+     * Calendar events of the appointment in the merchant's connected calendars
+     */
+    integratedCalendarAppointments?: Array<NestedIntegratedCalendarAppointment>;
+    /**
+     * The online meeting of the appointment
+     */
+    integratedAppointmentLocation?: NestedIntegratedAppointmentLocation | null;
+    /**
+     * The order line item linking this appointment to its order
+     */
+    orderLineItem?: NestedOrderLineItem | null;
+    /**
+     * Add-ons attached to this appointment
+     */
+    addOns?: Array<NestedAppointmentAddOn>;
+    /**
+     * Guests invited to this appointment (copied on notifications)
+     */
+    guests?: Array<NestedAppointmentGuest>;
+    /**
+     * Merchant-defined display address from the location; overrides the concatenated address fields in notifications. Null falls back to the structured address.
+     */
+    displayAddress?: string | null;
+    /**
+     * First line of the appointment address
+     *
+     * @deprecated
+     */
+    addressLine1?: string | null;
+    /**
+     * Second line of the appointment address
+     *
+     * @deprecated
+     */
+    addressLine2?: string | null;
+    /**
+     * City of the appointment location
+     *
+     * @deprecated
+     */
+    city?: string | null;
+    /**
+     * State/province of the appointment location
+     *
+     * @deprecated
+     */
+    state?: string | null;
+    /**
+     * Postal/zip code of the appointment location
+     *
+     * @deprecated
+     */
+    postalCode?: string | null;
+    /**
+     * Country of the appointment location
+     *
+     * @deprecated
+     */
+    country?: string | null;
+    /**
+     * The order associated with this appointment (via the order line item)
+     */
+    order?: NestedOrder | null;
+    /**
+     * Deprecated: use `order.externalId`. External order ID from the store's platform (if any).
+     *
+     * @deprecated
+     */
+    externalOrderId?: string | null;
+    /**
+     * Deprecated: use `order.externalName`. External order name from the store's platform (if any).
+     *
+     * @deprecated
+     */
+    externalOrderName?: string | null;
+};
+
+export type NestedOrderTransaction = {
+    /**
+     * Id
+     */
+    id?: string;
+    /**
+     * ID of the order
+     */
+    orderId?: string | null;
+    /**
+     * External order transaction ID from user's platform (if any)
+     */
+    externalId?: string | null;
+    /**
+     * The parent transaction ID
+     */
+    parentId?: string | null;
+    /**
+     * The refund ID this transaction belongs to (if any)
+     */
+    refundId?: string | null;
+    /**
+     * The type of transaction
+     */
+    type?: 'authorization' | 'capture' | 'void' | 'sale' | 'refund';
+    /**
+     * Amount of the transaction
+     */
+    amount?: number;
+    /**
+     * The currency code
+     */
+    currencyCode?: string;
+    /**
+     * The payment gateway
+     *
+     * @deprecated
+     */
+    gateway?: 'shopify' | 'cash' | 'bank_transfer' | 'stripe';
+    provider?: PaymentProviderName | null;
+    /**
+     * The status of the transaction
+     */
+    status?: 'pending' | 'success' | 'failed';
+    /**
+     * Date and time when the transaction was created
+     */
+    createdAt?: string;
+    /**
+     * Date and time when the transaction was last updated
+     */
+    updatedAt?: string | null;
+    /**
+     * Date and time when the transaction was soft-deleted
+     */
+    deletedAt?: string | null;
+    /**
+     * The parent transaction
+     */
+    parentTransaction?: NestedOrderTransaction | null;
+    /**
+     * The child transactions
+     */
+    childTransactions?: Array<NestedOrderTransaction>;
+    /**
+     * The order
+     */
+    order?: NestedOrder | null;
+    /**
+     * The refund this transaction belongs to
+     */
+    refund?: NestedOrderRefund | null;
+    /**
+     * The refundable amount for this transaction
+     */
+    refundableAmount?: number;
+    /**
+     * The refunded amount for this transaction
+     */
+    refundedAmount?: number;
+    /**
+     * Whether this transaction is refundable
+     */
+    isRefundable?: boolean;
+};
+
+export type NestedOrderAddOnLineItem = {
+    /**
+     * Unique identifier of the order add-on line item
+     */
+    id?: string;
+    /**
+     * ID of the order
+     */
+    orderId?: string;
+    /**
+     * ID of the parent order line item (the appointment) this add-on belongs to
+     */
+    lineItemId?: string;
+    /**
+     * ID of the add-on
+     */
+    addOnId?: string;
+    /**
+     * External line item ID from the platform (e.g., Shopify) for this add-on
+     */
+    externalId?: string | null;
+    /**
+     * Original unit price
+     */
+    originalUnitPrice?: number;
+    /**
+     * Discounted price per unit (approximate — use the line totals for exact amounts)
+     */
+    discountedUnitPrice?: number;
+    /**
+     * Tax amount per unit (approximate — use the line totals for exact amounts)
+     */
+    unitTaxAmount?: number;
+    /**
+     * Quantity. For fixed add-ons this is the customer-picked count; for duration-multiplied add-ons it is the number of base-duration units of the parent appointment, snapshotted at cart → order conversion.
+     */
+    quantity?: number;
+    /**
+     * Created at
+     */
+    createdAt?: string;
+    /**
+     * Updated at
+     */
+    updatedAt?: string | null;
+    /**
+     * Deleted at
+     */
+    deletedAt?: string | null;
+    /**
+     * The order
+     */
+    order?: NestedOrder | null;
+    /**
+     * The line item
+     */
+    lineItem?: NestedOrderLineItem | null;
+    /**
+     * The add-on details
+     */
+    addOn?: NestedAddOn | null;
+    /**
+     * Refund line items for this add-on
+     */
+    refundLineItems?: Array<NestedOrderRefundAddOnLineItem>;
+    /**
+     * Original subtotal of this add-on across all quantities, before discount
+     */
+    originalSubtotal?: number;
+    /**
+     * Total discount applied to this add-on, across all quantities (approximate)
+     */
+    totalDiscount?: number;
+    /**
+     * Discounted subtotal of this add-on (original subtotal − total discount), before tax
+     */
+    discountedSubtotal?: number;
+    /**
+     * Discounted total of this add-on line item, including tax when not already in the price
+     */
+    discountedTotal?: number;
+    /**
+     * Total tax for this add-on line item (approximate)
+     */
+    totalTax?: number;
+    /**
+     * Quantity already refunded
+     */
+    refundedQuantity?: number;
+    /**
+     * Remaining refundable quantity
+     */
+    refundableQuantity?: number;
+};
+
+export type NestedOrderRefundAddOnLineItem = {
+    /**
+     * Unique identifier for the refund add-on line item
+     */
+    id?: string;
+    /**
+     * ID of the refund this line item belongs to
+     */
+    refundId?: string;
+    /**
+     * External refund line item ID from the platform (e.g., Shopify)
+     */
+    externalId?: string | null;
+    /**
+     * ID of the original order add-on line item being refunded
+     */
+    addOnLineItemId?: string;
+    /**
+     * Quantity of the add-on line item being refunded
+     */
+    quantity?: number;
+    /**
+     * Created at
+     */
+    createdAt?: string;
+    /**
+     * Updated at
+     */
+    updatedAt?: string | null;
+    /**
+     * The refund this transaction belongs to
+     */
+    refund?: NestedOrderRefund | null;
+    /**
+     * The add-on line item
+     */
+    addOnLineItem?: NestedOrderAddOnLineItem | null;
+};
+
+export type NestedOrderRefund = {
+    /**
+     * Unique identifier for the order refund
+     */
+    id?: string;
+    /**
+     * ID of the order being refunded
+     */
+    orderId?: string;
+    /**
+     * External refund ID from the platform (e.g., Shopify)
+     */
+    externalId?: string | null;
+    /**
+     * Date and time when the refund was created
+     */
+    createdAt?: string;
+    /**
+     * Date and time when the refund was last updated
+     */
+    updatedAt?: string | null;
+    /**
+     * The order
+     */
+    order?: NestedOrder | null;
+    /**
+     * Transactions associated with this refund
+     */
+    transactions?: Array<NestedOrderTransaction>;
+    /**
+     * Line items included in this refund
+     */
+    lineItems?: Array<NestedOrderRefundLineItem>;
+    /**
+     * Add-on line items
+     */
+    addOnLineItems?: Array<NestedOrderRefundAddOnLineItem>;
+    /**
+     * The total amount of the refund
+     */
+    total?: number;
+};
+
+export type NestedOrderRefundLineItem = {
+    /**
+     * Unique identifier for the refund line item
+     */
+    id?: string;
+    /**
+     * ID of the refund this line item belongs to
+     */
+    refundId?: string;
+    /**
+     * External refund line item ID from the platform (e.g., Shopify)
+     */
+    externalId?: string | null;
+    /**
+     * ID of the original order line item being refunded
+     */
+    lineItemId?: string;
+    /**
+     * Quantity of the line item being refunded
+     */
+    quantity?: number;
+    /**
+     * Date and time when the refund line item was created
+     */
+    createdAt?: string;
+    /**
+     * Date and time when the refund line item was last updated
+     */
+    updatedAt?: string | null;
+    /**
+     * The refund this transaction belongs to
+     */
+    refund?: NestedOrderRefund | null;
+    /**
+     * The line item
+     */
+    lineItem?: NestedOrderLineItem | null;
+};
+
+export type NestedOrderLineItem = {
+    /**
+     * Id
+     */
+    id?: string;
+    /**
+     * ID of the order
+     */
+    orderId?: string | null;
+    /**
+     * ID of the appointment associated with line item
+     */
+    appointmentId?: string | null;
+    /**
+     * External order line item ID from user's platform (if any)
+     */
+    externalId?: string | null;
+    /**
+     * Original price of the item
+     */
+    originalUnitPrice?: number;
+    /**
+     * Discounted price per unit (approximate — use the line totals for exact amounts)
+     */
+    discountedUnitPrice?: number;
+    /**
+     * Tax amount per unit (approximate — use the line totals for exact amounts)
+     */
+    unitTaxAmount?: number;
+    /**
+     * Quantity of the item ordered
+     */
+    quantity?: number | null;
+    /**
+     * Date and time when the order was created
+     */
+    createdAt?: string;
+    /**
+     * Date and time when the order was last updated
+     */
+    updatedAt?: string | null;
+    /**
+     * Date and time when the order was soft-deleted
+     */
+    deletedAt?: string | null;
+    /**
+     * The order
+     */
+    order?: NestedOrder | null;
+    /**
+     * The appointment this line item is for
+     */
+    appointment?: NestedAppointment | null;
+    /**
+     * Refund line items associated with this line item
+     */
+    refundLineItems?: Array<NestedOrderRefundLineItem>;
+    /**
+     * Add-on line items attached to this line item
+     */
+    addOnLineItems?: Array<NestedOrderAddOnLineItem>;
+    /**
+     * Discounted subtotal of the add-ons attached to this line item, before tax
+     */
+    addOnSubtotal?: number;
+    /**
+     * Total tax of the add-ons attached to this line item (approximate)
+     */
+    addOnTotalTax?: number;
+    /**
+     * Original subtotal of the base line across all quantities, before discount
+     */
+    originalSubtotal?: number;
+    /**
+     * Exact total discount applied to the base line, across all quantities
+     */
+    totalDiscount?: number;
+    /**
+     * Discounted subtotal of the base line (original subtotal − total discount), before tax
+     */
+    discountedSubtotal?: number;
+    /**
+     * Discounted total of the base line, including tax when not already in the price
+     */
+    discountedTotal?: number;
+    /**
+     * Total tax of the base line across all quantities (approximate)
+     */
+    totalTax?: number;
+    /**
+     * The quantity of the line item that has been refunded
+     */
+    refundedQuantity?: number;
+    /**
+     * The quantity of the line item that can be refunded
+     */
+    refundableQuantity?: number;
+};
+
+export type NestedAppliedDiscount = {
+    /**
+     * Discount ID
+     */
+    id?: string;
+    /**
+     * Discount title
+     */
+    title?: string;
+    /**
+     * Total discount amount across all affected items
+     */
+    totalAmount?: number;
+    /**
+     * Promo code used (only present for code-kind discounts)
+     */
+    code?: string | null;
+};
+
+export type NestedOrder = {
+    /**
+     * Unique identifier of the order
+     */
+    id?: string;
+    /**
+     * The currency used by the customer when placing the order.
+     */
+    paymentCurrencyCode?: string;
+    /**
+     * Whether the taxes are included in the order subtotal.
+     */
+    taxesIncluded?: boolean;
+    /**
+     * External order ID from user's platform (if any)
+     */
+    externalId?: string | null;
+    /**
+     * External order name/reference from user's platform
+     */
+    externalName?: string | null;
+    /**
+     * Generated order name for the user (starts at 1001 and increments)
+     */
+    name?: string;
+    /**
+     * ID of the customer who placed the order
+     */
+    customerId?: string | null;
+    /**
+     * Snapshot of the customer first name captured when the order was placed
+     */
+    customerFirstName?: string | null;
+    /**
+     * Snapshot of the customer last name captured when the order was placed
+     */
+    customerLastName?: string | null;
+    /**
+     * Snapshot of the customer email captured when the order was placed
+     */
+    customerEmail?: string | null;
+    /**
+     * Snapshot of the customer phone captured when the order was placed
+     */
+    customerPhone?: string | null;
+    /**
+     * ID of the linked billing address
+     */
+    billingAddressId?: string | null;
+    /**
+     * ID of the linked order-level delivery address
+     */
+    deliveryAddressId?: string | null;
+    /**
+     * ID of the store that owns the order
+     */
+    storeId?: string | null;
+    /**
+     * ID of the cart from which the order was created
+     */
+    cartId?: string | null;
+    /**
+     * Google Ads click ID captured at the time of booking
+     */
+    gclid?: string | null;
+    /**
+     * Date and time when the order was created
+     */
+    createdAt?: string;
+    /**
+     * Date and time when the order was last updated
+     */
+    updatedAt?: string | null;
+    /**
+     * When the order must be paid by. After this moment an order with nothing paid is cancelled: its appointments are cancelled, open invoices voided, and the order kept on record with nothing due. Null when the store has no payment deadline or nothing was due.
+     */
+    paymentDueAt?: string | null;
+    /**
+     * When the merchant must approve the booking by (the review deadline of the confirmation settings). Unapproved bookings are cancelled after this moment. Null when no approval is pending or no deadline applies.
+     */
+    approvalDueAt?: string | null;
+    /**
+     * When the order was cancelled as a whole. Null for active orders.
+     */
+    cancelledAt?: string | null;
+    cancelReason?: OrderCancelReason | null;
+    /**
+     * Date and time when the order was soft-deleted
+     */
+    deletedAt?: string | null;
+    /**
+     * Customer who placed the order
+     */
+    customer?: NestedCustomer | null;
+    /**
+     * Linked billing address
+     */
+    billingAddress?: NestedCustomerAddress | null;
+    /**
+     * Linked order-level delivery address
+     */
+    deliveryAddress?: NestedDeliveryAddress | null;
+    /**
+     * Line items in the order
+     */
+    lineItems?: Array<NestedOrderLineItem>;
+    /**
+     * Transactions associated with this order
+     */
+    transactions?: Array<NestedOrderTransaction>;
+    /**
+     * Refunds associated with this order
+     */
+    refunds?: Array<NestedOrderRefund>;
+    /**
+     * Billing bill-to first name
+     *
+     * @deprecated
+     */
+    billingFirstName?: string | null;
+    /**
+     * Billing bill-to last name
+     *
+     * @deprecated
+     */
+    billingLastName?: string | null;
+    /**
+     * Billing company name
+     *
+     * @deprecated
+     */
+    billingCompanyName?: string | null;
+    /**
+     * Billing tax registration id (VAT / GST / …)
+     *
+     * @deprecated
+     */
+    billingTaxRegistrationId?: string | null;
+    /**
+     * Billing address line 1
+     *
+     * @deprecated
+     */
+    billingAddressLine1?: string | null;
+    /**
+     * Billing address line 2
+     *
+     * @deprecated
+     */
+    billingAddressLine2?: string | null;
+    /**
+     * Billing city
+     *
+     * @deprecated
+     */
+    billingCity?: string | null;
+    /**
+     * Billing state/province
+     *
+     * @deprecated
+     */
+    billingState?: string | null;
+    /**
+     * Billing postal/zip code
+     *
+     * @deprecated
+     */
+    billingPostalCode?: string | null;
+    /**
+     * Billing country
+     *
+     * @deprecated
+     */
+    billingCountry?: string | null;
+    /**
+     * Appointments of the order, one per line item
+     */
+    appointments?: Array<NestedAppointment>;
+    /**
+     * Transactions that can still be refunded
+     */
+    refundableTransactions?: Array<NestedOrderTransaction>;
+    /**
+     * Subtotal amount of the order, excluding canceled appointments
+     */
+    subtotal?: number;
+    /**
+     * Total amount of the order, including canceled appointments and taxes
+     */
+    total?: number;
+    /**
+     * Total tax amount of the order, excluding canceled appointments
+     */
+    totalTax?: number;
+    /**
+     * Total amount still due to be paid for the order. Derived from the current total (which excludes canceled appointments and reflects current add-ons and discounts) minus the net amount already held (paid minus refunded). Never negative — when the customer has overpaid the current total, the surplus surfaces via dueToRefund instead.
+     */
+    dueToPay?: number;
+    /**
+     * Total amount paid for the order
+     */
+    paidTotal?: number;
+    /**
+     * Total amount refunded for the order
+     */
+    refundedTotal?: number;
+    /**
+     * Balance of the order; based on paid and refunded amounts
+     */
+    balance?: number;
+    /**
+     * Total amount owed back to the customer. Derived from the net amount held (paid minus refunded) minus the current total. Any change that lowers the current total below what the customer has already paid — a canceled appointment, a removed or reduced add-on, or a discount that is restored on reevaluation — surfaces the surplus here. Never negative.
+     */
+    dueToRefund?: number;
+    /**
+     * Whether the order is fully paid
+     */
+    isFullyPaid?: boolean;
+    /**
+     * Whether everything the customer paid has been refunded (paid something, nothing held).
+     */
+    isFullyRefunded?: boolean;
+    /**
+     * Payment status of the order
+     */
+    paymentStatus?: 'unpaid' | 'paid' | 'partially-paid' | 'voided';
+    /**
+     * Refund status of the order
+     */
+    refundStatus?: 'refund-owed' | 'partially-refunded' | 'fully-refunded' | 'unrefunded';
+    /**
+     * Fulfillment status of the order
+     */
+    fulfillmentStatus?: 'partially-fulfilled' | 'fulfilled' | 'unfulfilled';
+    /**
+     * The services booked in the order
+     */
+    services?: Array<NestedProduct>;
+    /**
+     * The staff members booked in the order
+     */
+    staffMembers?: Array<NestedStaffMember>;
+    /**
+     * The locations booked in the order
+     */
+    locations?: Array<NestedLocation>;
+    /**
+     * Discounts applied to the order
+     */
+    appliedDiscounts?: Array<NestedAppliedDiscount>;
 };
 
 export type AppointmentCreatedResponse = {
@@ -1680,6 +3377,10 @@ export type AppointmentCreatedResponse = {
      * Customer the appointment was booked for. Omitted (and `customerId` is null) when the caller is not signed in as that customer and the booking did not create it, e.g. an anonymous booking whose email matched an existing customer.
      */
     customer?: AppointmentCreatedCustomer;
+    /**
+     * The order this belongs to; null when there is none (for example a hold)
+     */
+    order?: NestedOrder | null;
 };
 
 export type AppointmentListItemProduct = {
@@ -2037,6 +3738,10 @@ export type AppointmentListItemCustomer = {
      * Indicates whether customer password is set
      */
     isPasswordSet: boolean;
+    /**
+     * The customer's default saved address, if they have one
+     */
+    defaultAddress?: NestedCustomerAddress | null;
 };
 
 export type AppointmentListItemOrderLineItem = {
@@ -2374,6 +4079,10 @@ export type AppointmentListItemResponse = {
      * Add-ons attached to this appointment
      */
     addOns: Array<AppointmentListItemAddOn>;
+    /**
+     * The order this belongs to; null when there is none (for example a hold)
+     */
+    order?: NestedOrder | null;
 };
 
 export type AppointmentDetailProduct = {
@@ -2731,6 +4440,10 @@ export type AppointmentDetailCustomer = {
      * Indicates whether customer password is set
      */
     isPasswordSet: boolean;
+    /**
+     * The customer's default saved address, if they have one
+     */
+    defaultAddress?: NestedCustomerAddress | null;
 };
 
 export type AppointmentDetailAddOnItem = {
@@ -3530,6 +5243,10 @@ export type AppointmentDetailOrderItemAppointment = {
      * Location for this line item
      */
     location: AppointmentDetailOrderItemLocation | null;
+    /**
+     * The order this belongs to; null when there is none (for example a hold)
+     */
+    order?: NestedOrder | null;
 };
 
 export type AppointmentDetailOrderItemAddOnItem = {
@@ -3995,6 +5712,30 @@ export type AppointmentDetailOrder = {
      * Line items in the order
      */
     lineItems: Array<AppointmentDetailOrderItem>;
+    /**
+     * Appointments of the order, one per line item
+     */
+    appointments?: Array<NestedAppointment>;
+    /**
+     * Payment transactions of the order that can still be refunded
+     */
+    refundableTransactions?: Array<NestedOrderTransaction>;
+    /**
+     * The distinct services booked in the order
+     */
+    services?: Array<NestedProduct>;
+    /**
+     * The distinct staff members booked in the order
+     */
+    staffMembers?: Array<NestedStaffMember>;
+    /**
+     * The distinct locations booked in the order
+     */
+    locations?: Array<NestedLocation>;
+    /**
+     * Discounts applied to the order, with the total each one took off
+     */
+    appliedDiscounts?: Array<NestedAppliedDiscount>;
 };
 
 export type AppointmentDetailOrderLineItem = {
@@ -4250,6 +5991,14 @@ export type AppointmentDetailResponse = {
      * The order associated with this appointment (via the order line item)
      */
     order: AppointmentDetailOrder | null;
+    /**
+     * Calendar events of the appointment in the merchant's connected calendars
+     */
+    integratedCalendarAppointments?: Array<NestedIntegratedCalendarAppointment>;
+    /**
+     * The online meeting of the appointment (provider and join link); null when it has none
+     */
+    integratedAppointmentLocation?: NestedIntegratedAppointmentLocation | null;
 };
 
 export type AppointmentProduct = {
@@ -4805,6 +6554,10 @@ export type AppointmentResponse = {
      * Guests invited to this appointment (copied on notifications)
      */
     guests: Array<AppointmentGuest>;
+    /**
+     * The order this belongs to; null when there is none (for example a hold)
+     */
+    order?: NestedOrder | null;
 };
 
 export type FeedbackQuestionAnswers = {
@@ -5337,6 +7090,10 @@ export type OrderListCustomer = {
      * Indicates whether customer password is set
      */
     isPasswordSet: boolean;
+    /**
+     * The customer's default saved address, if they have one
+     */
+    defaultAddress?: NestedCustomerAddress | null;
 };
 
 export type OrderListAppointmentProduct = {
@@ -5782,6 +7539,10 @@ export type OrderListAppointment = {
      * Location where the appointment will take place
      */
     location: OrderListAppointmentLocation | null;
+    /**
+     * The order this belongs to; null when there is none (for example a hold)
+     */
+    order?: NestedOrder | null;
 };
 
 export type OrderListAddOn = {
@@ -6320,6 +8081,30 @@ export type OrderListItemResponse = {
      * Transactions associated with this order
      */
     transactions: Array<OrderListTransaction>;
+    /**
+     * Appointments of the order, one per line item
+     */
+    appointments?: Array<NestedAppointment>;
+    /**
+     * Payment transactions of the order that can still be refunded
+     */
+    refundableTransactions?: Array<NestedOrderTransaction>;
+    /**
+     * The distinct services booked in the order
+     */
+    services?: Array<NestedProduct>;
+    /**
+     * The distinct staff members booked in the order
+     */
+    staffMembers?: Array<NestedStaffMember>;
+    /**
+     * The distinct locations booked in the order
+     */
+    locations?: Array<NestedLocation>;
+    /**
+     * Discounts applied to the order, with the total each one took off
+     */
+    appliedDiscounts?: Array<NestedAppliedDiscount>;
 };
 
 export type OrderDetailCustomer = {
@@ -6376,6 +8161,10 @@ export type OrderDetailCustomer = {
      * Indicates whether customer password is set
      */
     isPasswordSet: boolean;
+    /**
+     * The customer's default saved address, if they have one
+     */
+    defaultAddress?: NestedCustomerAddress | null;
 };
 
 export type OrderDetailAppointmentProduct = {
@@ -6821,6 +8610,10 @@ export type OrderDetailAppointment = {
      * Location where the appointment will take place
      */
     location: OrderDetailAppointmentLocation | null;
+    /**
+     * The order this belongs to; null when there is none (for example a hold)
+     */
+    order?: NestedOrder | null;
 };
 
 export type OrderDetailAddOn = {
@@ -7136,6 +8929,10 @@ export type OrderDetailLineItem = {
      * Refund line items associated with this line item
      */
     refundLineItems: Array<OrderDetailLineItemRefundLineItem>;
+    /**
+     * The order this belongs to; null when there is none (for example a hold)
+     */
+    order?: NestedOrder | null;
 };
 
 export type OrderDetailParentTransaction = {
@@ -7818,6 +9615,30 @@ export type OrderDetailResponse = {
      * Refunds associated with this order
      */
     refunds: Array<OrderDetailRefund>;
+    /**
+     * Appointments of the order, one per line item
+     */
+    appointments?: Array<NestedAppointment>;
+    /**
+     * Payment transactions of the order that can still be refunded
+     */
+    refundableTransactions?: Array<NestedOrderTransaction>;
+    /**
+     * The distinct services booked in the order
+     */
+    services?: Array<NestedProduct>;
+    /**
+     * The distinct staff members booked in the order
+     */
+    staffMembers?: Array<NestedStaffMember>;
+    /**
+     * The distinct locations booked in the order
+     */
+    locations?: Array<NestedLocation>;
+    /**
+     * Discounts applied to the order, with the total each one took off
+     */
+    appliedDiscounts?: Array<NestedAppliedDiscount>;
 };
 
 export type CartCustomer = {
@@ -7874,6 +9695,10 @@ export type CartCustomer = {
      * Indicates whether customer password is set
      */
     isPasswordSet: boolean;
+    /**
+     * The customer's default saved address, if they have one
+     */
+    defaultAddress?: NestedCustomerAddress | null;
 };
 
 export type Schedule = {
@@ -8382,6 +10207,10 @@ export type CartItemAppointment = {
      * Location where the appointment will take place
      */
     location: CartItemLocation | null;
+    /**
+     * The order this belongs to; null when there is none (for example a hold)
+     */
+    order?: NestedOrder | null;
 };
 
 export type CartAddOnItemAddOn = {
@@ -8943,6 +10772,10 @@ export type CheckoutStartCartCustomer = {
      * Indicates whether customer password is set
      */
     isPasswordSet: boolean;
+    /**
+     * The customer's default saved address, if they have one
+     */
+    defaultAddress?: NestedCustomerAddress | null;
 };
 
 export type CheckoutStartCartItemProduct = {
@@ -9400,6 +11233,10 @@ export type CheckoutStartCartItemAppointment = {
      * Location where the appointment will take place
      */
     location?: CheckoutStartCartItemLocation | null;
+    /**
+     * The order this belongs to; null when there is none (for example a hold)
+     */
+    order?: NestedOrder | null;
 };
 
 export type CheckoutStartCartAddOnItemAddOn = {
@@ -10011,6 +11848,10 @@ export type CheckoutOrderCustomer = {
      * Indicates whether customer password is set
      */
     isPasswordSet: boolean;
+    /**
+     * The customer's default saved address, if they have one
+     */
+    defaultAddress?: NestedCustomerAddress | null;
 };
 
 export type CheckoutOrderAppointmentProduct = {
@@ -10562,6 +12403,10 @@ export type CheckoutOrderAppointment = {
      * Add-ons attached to this appointment
      */
     addOns?: Array<CheckoutOrderAppointmentAddOn>;
+    /**
+     * The order this belongs to; null when there is none (for example a hold)
+     */
+    order?: NestedOrder | null;
 };
 
 export type CheckoutOrderAddOn = {
@@ -10877,6 +12722,10 @@ export type CheckoutOrderLineItem = {
      * Refund line items associated with this line item
      */
     refundLineItems?: Array<CheckoutOrderLineItemRefundLineItem>;
+    /**
+     * The order this belongs to; null when there is none (for example a hold)
+     */
+    order?: NestedOrder | null;
 };
 
 export type CheckoutOrderParentTransaction = {
@@ -11420,6 +13269,30 @@ export type CheckoutOrder = {
      * Transactions associated with this order
      */
     transactions?: Array<CheckoutOrderTransaction>;
+    /**
+     * Appointments of the order, one per line item
+     */
+    appointments?: Array<NestedAppointment>;
+    /**
+     * Payment transactions of the order that can still be refunded
+     */
+    refundableTransactions?: Array<NestedOrderTransaction>;
+    /**
+     * The distinct services booked in the order
+     */
+    services?: Array<NestedProduct>;
+    /**
+     * The distinct staff members booked in the order
+     */
+    staffMembers?: Array<NestedStaffMember>;
+    /**
+     * The distinct locations booked in the order
+     */
+    locations?: Array<NestedLocation>;
+    /**
+     * Discounts applied to the order, with the total each one took off
+     */
+    appliedDiscounts?: Array<NestedAppliedDiscount>;
 };
 
 export type PaymentInstructionsBankDetails = {
@@ -17989,2123 +19862,6 @@ export type ImageResponse = {
      * ID of the store that owns this image
      */
     storeId: string | null;
-};
-
-export type SelfServiceProfileResponseWritable = {
-    /**
-     * Unique identifier of the customer
-     */
-    id: string;
-    /**
-     * External customer identifier from integrated system
-     */
-    externalId: string;
-    /**
-     * Customer first name
-     */
-    firstName: string | null;
-    /**
-     * Customer last name
-     */
-    lastName: string | null;
-    /**
-     * Customer email address
-     */
-    email: string | null;
-    /**
-     * Customer phone number
-     */
-    phone: string | null;
-    /**
-     * ID of the store that owns this customer record
-     */
-    storeId: string;
-    language: LanguageCode;
-    /**
-     * Customer refresh token for authentication
-     */
-    refreshToken: string | null;
-    /**
-     * Date when the customer record was created
-     */
-    createdAt: string;
-    /**
-     * Date when the customer record was last updated
-     */
-    updatedAt: string | null;
-    /**
-     * Date and time when the customer verified email
-     */
-    emailVerifiedAt: string | null;
-    /**
-     * Date and time when the order was soft-deleted
-     */
-    deletedAt: string | null;
-    /**
-     * Indicates whether customer email is verified
-     */
-    isEmailVerified: boolean;
-    /**
-     * Indicates whether customer password is set
-     */
-    isPasswordSet: boolean;
-};
-
-export type AppointmentCreatedCustomerWritable = {
-    /**
-     * Unique identifier of the customer
-     */
-    id: string;
-    /**
-     * External customer identifier from integrated system
-     */
-    externalId: string;
-    /**
-     * Customer first name
-     */
-    firstName: string | null;
-    /**
-     * Customer last name
-     */
-    lastName: string | null;
-    /**
-     * Customer email address
-     */
-    email: string | null;
-    /**
-     * Customer phone number
-     */
-    phone: string | null;
-    /**
-     * ID of the store that owns this customer record
-     */
-    storeId: string;
-    language: LanguageCode;
-    /**
-     * Customer refresh token for authentication
-     */
-    refreshToken: string | null;
-    /**
-     * Date when the customer record was created
-     */
-    createdAt: string;
-    /**
-     * Date when the customer record was last updated
-     */
-    updatedAt: string | null;
-    /**
-     * Date and time when the customer verified email
-     */
-    emailVerifiedAt: string | null;
-    /**
-     * Date and time when the order was soft-deleted
-     */
-    deletedAt: string | null;
-    /**
-     * Indicates whether customer email is verified
-     */
-    isEmailVerified: boolean;
-    /**
-     * Indicates whether customer password is set
-     */
-    isPasswordSet: boolean;
-};
-
-export type AppointmentCreatedResponseWritable = {
-    /**
-     * Unique identifier of the appointment
-     */
-    id: string;
-    /**
-     * Generated appointment name for the user (starts at 1001 and increments)
-     */
-    name: string;
-    /**
-     * ID of the service/product for this appointment
-     */
-    productId: string;
-    /**
-     * ID of the staff member assigned to this appointment (if any)
-     */
-    staffMemberId: string | null;
-    /**
-     * ID of the location where the appointment will take place (if any)
-     */
-    locationId: string | null;
-    /**
-     * ID of the store that owns this appointment
-     */
-    storeId: string;
-    /**
-     * ID of the customer who booked the appointment
-     */
-    customerId: string | null;
-    /**
-     * Start date and time of the appointment (UTC timezone)
-     */
-    from: string;
-    /**
-     * End date and time of the appointment (UTC timezone)
-     */
-    to: string;
-    /**
-     * Merchant-defined display address from the location; overrides the concatenated address fields in notifications. Null falls back to the structured address.
-     */
-    displayAddress: string | null;
-    /**
-     * ID of the linked service/delivery address
-     */
-    addressId?: string | null;
-    /**
-     * First line of the appointment address
-     *
-     * @deprecated
-     */
-    addressLine1?: string | null;
-    /**
-     * Second line of the appointment address
-     *
-     * @deprecated
-     */
-    addressLine2?: string | null;
-    /**
-     * City of the appointment location
-     *
-     * @deprecated
-     */
-    city?: string | null;
-    /**
-     * State/province of the appointment location
-     *
-     * @deprecated
-     */
-    state?: string | null;
-    /**
-     * Postal/zip code of the appointment location
-     *
-     * @deprecated
-     */
-    postalCode?: string | null;
-    /**
-     * Country of the appointment location
-     *
-     * @deprecated
-     */
-    country?: string | null;
-    status: AppointmentStatusType;
-    /**
-     * Why the appointment was cancelled (e.g. unpaid, not_approved, declined, order_cancelled). Null when it was cancelled without a recorded reason or is not cancelled.
-     */
-    cancelReason?: string | null;
-    createdBy: AppointmentCreatedByEnum;
-    /**
-     * Date and time when reminder was sent to the customer
-     */
-    reminderSentAt: string | null;
-    /**
-     * Number of people attending the appointment
-     */
-    numberOfAttendees: number;
-    /**
-     * Custom key-value attributes (strings) attached to the appointment. Max 250 entries.
-     */
-    customAttributes?: {
-        [key: string]: string;
-    } | null;
-    /**
-     * Date and time when the appointment was created
-     */
-    createdAt: string;
-    /**
-     * Date and time when the appointment was last updated
-     */
-    updatedAt: string | null;
-    /**
-     * Date and time when the appointment was soft-deleted
-     */
-    deletedAt: string | null;
-    /**
-     * Linked service/delivery address (DELIVERY locations)
-     */
-    deliveryAddress?: DeliveryAddress | null;
-    /**
-     * Deprecated: use `order.externalId`. External order ID from the store's platform (if any).
-     *
-     * @deprecated
-     */
-    externalOrderId: string | null;
-    /**
-     * Deprecated: use `order.externalName`. External order name from the store's platform (if any).
-     *
-     * @deprecated
-     */
-    externalOrderName: string | null;
-    pendingReason?: StorefrontAppointmentPendingReason | null;
-    /**
-     * Service/product details for this appointment
-     */
-    product: AppointmentCreatedProduct;
-    /**
-     * Staff member assigned to this appointment
-     */
-    staffMember: AppointmentCreatedStaffMember | null;
-    /**
-     * Location where the appointment will take place
-     */
-    location: AppointmentCreatedLocation | null;
-    /**
-     * Add-ons attached to this appointment
-     */
-    addOns: Array<AppointmentCreatedAddOn>;
-    /**
-     * Guests invited to this appointment (copied on notifications)
-     */
-    guests: Array<AppointmentCreatedGuest>;
-    /**
-     * Customer the appointment was booked for. Omitted (and `customerId` is null) when the caller is not signed in as that customer and the booking did not create it, e.g. an anonymous booking whose email matched an existing customer.
-     */
-    customer?: AppointmentCreatedCustomerWritable;
-};
-
-export type AppointmentListItemCustomerWritable = {
-    /**
-     * Unique identifier of the customer
-     */
-    id: string;
-    /**
-     * External customer identifier from integrated system
-     */
-    externalId: string;
-    /**
-     * Customer first name
-     */
-    firstName: string | null;
-    /**
-     * Customer last name
-     */
-    lastName: string | null;
-    /**
-     * Customer email address
-     */
-    email: string | null;
-    /**
-     * Customer phone number
-     */
-    phone: string | null;
-    /**
-     * ID of the store that owns this customer record
-     */
-    storeId: string;
-    language: LanguageCode;
-    /**
-     * Customer refresh token for authentication
-     */
-    refreshToken: string | null;
-    /**
-     * Date when the customer record was created
-     */
-    createdAt: string;
-    /**
-     * Date when the customer record was last updated
-     */
-    updatedAt: string | null;
-    /**
-     * Date and time when the customer verified email
-     */
-    emailVerifiedAt: string | null;
-    /**
-     * Date and time when the order was soft-deleted
-     */
-    deletedAt: string | null;
-    /**
-     * Indicates whether customer email is verified
-     */
-    isEmailVerified: boolean;
-    /**
-     * Indicates whether customer password is set
-     */
-    isPasswordSet: boolean;
-};
-
-export type AppointmentListItemResponseWritable = {
-    /**
-     * Unique identifier of the appointment
-     */
-    id: string;
-    /**
-     * Generated appointment name for the user (starts at 1001 and increments)
-     */
-    name: string;
-    /**
-     * ID of the service/product for this appointment
-     */
-    productId: string;
-    /**
-     * ID of the staff member assigned to this appointment (if any)
-     */
-    staffMemberId: string | null;
-    /**
-     * ID of the location where the appointment will take place (if any)
-     */
-    locationId: string | null;
-    /**
-     * ID of the store that owns this appointment
-     */
-    storeId: string;
-    /**
-     * ID of the customer who booked the appointment
-     */
-    customerId: string | null;
-    /**
-     * Start date and time of the appointment (UTC timezone)
-     */
-    from: string;
-    /**
-     * End date and time of the appointment (UTC timezone)
-     */
-    to: string;
-    /**
-     * Merchant-defined display address from the location; overrides the concatenated address fields in notifications. Null falls back to the structured address.
-     */
-    displayAddress: string | null;
-    /**
-     * ID of the linked service/delivery address
-     */
-    addressId?: string | null;
-    /**
-     * First line of the appointment address
-     *
-     * @deprecated
-     */
-    addressLine1?: string | null;
-    /**
-     * Second line of the appointment address
-     *
-     * @deprecated
-     */
-    addressLine2?: string | null;
-    /**
-     * City of the appointment location
-     *
-     * @deprecated
-     */
-    city?: string | null;
-    /**
-     * State/province of the appointment location
-     *
-     * @deprecated
-     */
-    state?: string | null;
-    /**
-     * Postal/zip code of the appointment location
-     *
-     * @deprecated
-     */
-    postalCode?: string | null;
-    /**
-     * Country of the appointment location
-     *
-     * @deprecated
-     */
-    country?: string | null;
-    status: AppointmentStatusType;
-    /**
-     * Why the appointment was cancelled (e.g. unpaid, not_approved, declined, order_cancelled). Null when it was cancelled without a recorded reason or is not cancelled.
-     */
-    cancelReason?: string | null;
-    createdBy: AppointmentCreatedByEnum;
-    /**
-     * Date and time when reminder was sent to the customer
-     */
-    reminderSentAt: string | null;
-    /**
-     * Number of people attending the appointment
-     */
-    numberOfAttendees: number;
-    /**
-     * Custom key-value attributes (strings) attached to the appointment. Max 250 entries.
-     */
-    customAttributes?: {
-        [key: string]: string;
-    } | null;
-    /**
-     * Date and time when the appointment was created
-     */
-    createdAt: string;
-    /**
-     * Date and time when the appointment was last updated
-     */
-    updatedAt: string | null;
-    /**
-     * Date and time when the appointment was soft-deleted
-     */
-    deletedAt: string | null;
-    /**
-     * Linked service/delivery address (DELIVERY locations)
-     */
-    deliveryAddress?: DeliveryAddress | null;
-    /**
-     * Deprecated: use `order.externalId`. External order ID from the store's platform (if any).
-     *
-     * @deprecated
-     */
-    externalOrderId: string | null;
-    /**
-     * Deprecated: use `order.externalName`. External order name from the store's platform (if any).
-     *
-     * @deprecated
-     */
-    externalOrderName: string | null;
-    pendingReason?: StorefrontAppointmentPendingReason | null;
-    /**
-     * Service/product details for this appointment
-     */
-    product: AppointmentListItemProduct;
-    /**
-     * Staff member assigned to this appointment
-     */
-    staffMember: AppointmentListItemStaffMember | null;
-    /**
-     * Location where the appointment will take place
-     */
-    location: AppointmentListItemLocation | null;
-    /**
-     * Customer who booked the appointment
-     */
-    customer: AppointmentListItemCustomerWritable;
-    /**
-     * The order line item linking this appointment to its order
-     */
-    orderLineItem: AppointmentListItemOrderLineItem | null;
-    /**
-     * Add-ons attached to this appointment
-     */
-    addOns: Array<AppointmentListItemAddOn>;
-};
-
-export type AppointmentDetailCustomerWritable = {
-    /**
-     * Unique identifier of the customer
-     */
-    id: string;
-    /**
-     * External customer identifier from integrated system
-     */
-    externalId: string;
-    /**
-     * Customer first name
-     */
-    firstName: string | null;
-    /**
-     * Customer last name
-     */
-    lastName: string | null;
-    /**
-     * Customer email address
-     */
-    email: string | null;
-    /**
-     * Customer phone number
-     */
-    phone: string | null;
-    /**
-     * ID of the store that owns this customer record
-     */
-    storeId: string;
-    language: LanguageCode;
-    /**
-     * Customer refresh token for authentication
-     */
-    refreshToken: string | null;
-    /**
-     * Date when the customer record was created
-     */
-    createdAt: string;
-    /**
-     * Date when the customer record was last updated
-     */
-    updatedAt: string | null;
-    /**
-     * Date and time when the customer verified email
-     */
-    emailVerifiedAt: string | null;
-    /**
-     * Date and time when the order was soft-deleted
-     */
-    deletedAt: string | null;
-    /**
-     * Indicates whether customer email is verified
-     */
-    isEmailVerified: boolean;
-    /**
-     * Indicates whether customer password is set
-     */
-    isPasswordSet: boolean;
-};
-
-export type AppointmentDetailResponseWritable = {
-    /**
-     * Unique identifier of the appointment
-     */
-    id: string;
-    /**
-     * Generated appointment name for the user (starts at 1001 and increments)
-     */
-    name: string;
-    /**
-     * ID of the service/product for this appointment
-     */
-    productId: string;
-    /**
-     * ID of the staff member assigned to this appointment (if any)
-     */
-    staffMemberId: string | null;
-    /**
-     * ID of the location where the appointment will take place (if any)
-     */
-    locationId: string | null;
-    /**
-     * ID of the store that owns this appointment
-     */
-    storeId: string;
-    /**
-     * ID of the customer who booked the appointment
-     */
-    customerId: string | null;
-    /**
-     * Start date and time of the appointment (UTC timezone)
-     */
-    from: string;
-    /**
-     * End date and time of the appointment (UTC timezone)
-     */
-    to: string;
-    /**
-     * Merchant-defined display address from the location; overrides the concatenated address fields in notifications. Null falls back to the structured address.
-     */
-    displayAddress: string | null;
-    /**
-     * ID of the linked service/delivery address
-     */
-    addressId?: string | null;
-    /**
-     * First line of the appointment address
-     *
-     * @deprecated
-     */
-    addressLine1?: string | null;
-    /**
-     * Second line of the appointment address
-     *
-     * @deprecated
-     */
-    addressLine2?: string | null;
-    /**
-     * City of the appointment location
-     *
-     * @deprecated
-     */
-    city?: string | null;
-    /**
-     * State/province of the appointment location
-     *
-     * @deprecated
-     */
-    state?: string | null;
-    /**
-     * Postal/zip code of the appointment location
-     *
-     * @deprecated
-     */
-    postalCode?: string | null;
-    /**
-     * Country of the appointment location
-     *
-     * @deprecated
-     */
-    country?: string | null;
-    status: AppointmentStatusType;
-    /**
-     * Why the appointment was cancelled (e.g. unpaid, not_approved, declined, order_cancelled). Null when it was cancelled without a recorded reason or is not cancelled.
-     */
-    cancelReason?: string | null;
-    createdBy: AppointmentCreatedByEnum;
-    /**
-     * Date and time when reminder was sent to the customer
-     */
-    reminderSentAt: string | null;
-    /**
-     * Number of people attending the appointment
-     */
-    numberOfAttendees: number;
-    /**
-     * Custom key-value attributes (strings) attached to the appointment. Max 250 entries.
-     */
-    customAttributes?: {
-        [key: string]: string;
-    } | null;
-    /**
-     * Date and time when the appointment was created
-     */
-    createdAt: string;
-    /**
-     * Date and time when the appointment was last updated
-     */
-    updatedAt: string | null;
-    /**
-     * Date and time when the appointment was soft-deleted
-     */
-    deletedAt: string | null;
-    /**
-     * Linked service/delivery address (DELIVERY locations)
-     */
-    deliveryAddress?: DeliveryAddress | null;
-    /**
-     * Deprecated: use `order.externalId`. External order ID from the store's platform (if any).
-     *
-     * @deprecated
-     */
-    externalOrderId: string | null;
-    /**
-     * Deprecated: use `order.externalName`. External order name from the store's platform (if any).
-     *
-     * @deprecated
-     */
-    externalOrderName: string | null;
-    pendingReason?: StorefrontAppointmentPendingReason | null;
-    /**
-     * Service/product details for this appointment
-     */
-    product: AppointmentDetailProduct;
-    /**
-     * Staff member assigned to this appointment
-     */
-    staffMember: AppointmentDetailStaffMember | null;
-    /**
-     * Location where the appointment will take place
-     */
-    location: AppointmentDetailLocation | null;
-    /**
-     * Customer who booked the appointment
-     */
-    customer: AppointmentDetailCustomerWritable;
-    /**
-     * Add-ons attached to this appointment
-     */
-    addOns: Array<AppointmentDetailAddOn>;
-    /**
-     * Guests invited to this appointment (copied on notifications)
-     */
-    guests: Array<AppointmentDetailGuest>;
-    /**
-     * Answers to feedback questions provided after the appointment
-     */
-    feedbackQuestionAnswers: Array<AppointmentDetailFeedbackAnswer>;
-    /**
-     * Answers to checkout questions provided when booking
-     */
-    checkoutQuestionAnswers: Array<AppointmentDetailCheckoutAnswer>;
-    /**
-     * The order line item linking this appointment to its order
-     */
-    orderLineItem: AppointmentDetailOrderLineItem | null;
-    /**
-     * The order associated with this appointment (via the order line item)
-     */
-    order: AppointmentDetailOrder | null;
-};
-
-export type OrderListCustomerWritable = {
-    /**
-     * Unique identifier of the customer
-     */
-    id: string;
-    /**
-     * External customer identifier from integrated system
-     */
-    externalId: string;
-    /**
-     * Customer first name
-     */
-    firstName: string | null;
-    /**
-     * Customer last name
-     */
-    lastName: string | null;
-    /**
-     * Customer email address
-     */
-    email: string | null;
-    /**
-     * Customer phone number
-     */
-    phone: string | null;
-    /**
-     * ID of the store that owns this customer record
-     */
-    storeId: string;
-    language: LanguageCode;
-    /**
-     * Customer refresh token for authentication
-     */
-    refreshToken: string | null;
-    /**
-     * Date when the customer record was created
-     */
-    createdAt: string;
-    /**
-     * Date when the customer record was last updated
-     */
-    updatedAt: string | null;
-    /**
-     * Date and time when the customer verified email
-     */
-    emailVerifiedAt: string | null;
-    /**
-     * Date and time when the order was soft-deleted
-     */
-    deletedAt: string | null;
-    /**
-     * Indicates whether customer email is verified
-     */
-    isEmailVerified: boolean;
-    /**
-     * Indicates whether customer password is set
-     */
-    isPasswordSet: boolean;
-};
-
-export type OrderListItemResponseWritable = {
-    /**
-     * Unique identifier of the order
-     */
-    id: string;
-    /**
-     * The currency used by the customer when placing the order.
-     */
-    paymentCurrencyCode: string;
-    /**
-     * Whether the taxes are included in the order subtotal.
-     */
-    taxesIncluded: boolean;
-    /**
-     * External order ID from user's platform (if any)
-     */
-    externalId: string | null;
-    /**
-     * External order name/reference from user's platform
-     */
-    externalName: string | null;
-    /**
-     * Generated order name for the user (starts at 1001 and increments)
-     */
-    name: string;
-    /**
-     * ID of the customer who placed the order
-     */
-    customerId: string | null;
-    /**
-     * Snapshot of the customer first name captured when the order was placed
-     */
-    customerFirstName?: string | null;
-    /**
-     * Snapshot of the customer last name captured when the order was placed
-     */
-    customerLastName?: string | null;
-    /**
-     * Snapshot of the customer email captured when the order was placed
-     */
-    customerEmail?: string | null;
-    /**
-     * Snapshot of the customer phone captured when the order was placed
-     */
-    customerPhone?: string | null;
-    /**
-     * ID of the linked billing address
-     */
-    billingAddressId?: string | null;
-    /**
-     * ID of the linked order-level delivery address
-     */
-    deliveryAddressId?: string | null;
-    /**
-     * Billing bill-to first name
-     *
-     * @deprecated
-     */
-    billingFirstName?: string | null;
-    /**
-     * Billing bill-to last name
-     *
-     * @deprecated
-     */
-    billingLastName?: string | null;
-    /**
-     * Billing company name
-     *
-     * @deprecated
-     */
-    billingCompanyName?: string | null;
-    /**
-     * Billing tax registration id (VAT / GST / …)
-     *
-     * @deprecated
-     */
-    billingTaxRegistrationId?: string | null;
-    /**
-     * Billing address line 1
-     *
-     * @deprecated
-     */
-    billingAddressLine1?: string | null;
-    /**
-     * Billing address line 2
-     *
-     * @deprecated
-     */
-    billingAddressLine2?: string | null;
-    /**
-     * Billing city
-     *
-     * @deprecated
-     */
-    billingCity?: string | null;
-    /**
-     * Billing state/province
-     *
-     * @deprecated
-     */
-    billingState?: string | null;
-    /**
-     * Billing postal/zip code
-     *
-     * @deprecated
-     */
-    billingPostalCode?: string | null;
-    /**
-     * Billing country
-     *
-     * @deprecated
-     */
-    billingCountry?: string | null;
-    /**
-     * ID of the store that owns the order
-     */
-    storeId: string | null;
-    /**
-     * ID of the cart from which the order was created
-     */
-    cartId: string | null;
-    /**
-     * Google Ads click ID captured at the time of booking
-     */
-    gclid?: string | null;
-    /**
-     * Date and time when the order was created
-     */
-    createdAt: string;
-    /**
-     * Date and time when the order was last updated
-     */
-    updatedAt: string | null;
-    /**
-     * When the order must be paid by. After this moment an order with nothing paid is cancelled: its appointments are cancelled, open invoices voided, and the order kept on record with nothing due. Null when the store has no payment deadline or nothing was due.
-     */
-    paymentDueAt?: string | null;
-    /**
-     * When the merchant must approve the booking by (the review deadline of the confirmation settings). Unapproved bookings are cancelled after this moment. Null when no approval is pending or no deadline applies.
-     */
-    approvalDueAt?: string | null;
-    /**
-     * When the order was cancelled as a whole. Null for active orders.
-     */
-    cancelledAt?: string | null;
-    cancelReason?: OrderCancelReason | null;
-    /**
-     * Date and time when the order was soft-deleted
-     */
-    deletedAt: string | null;
-    /**
-     * Linked billing address
-     */
-    billingAddress?: CustomerAddress | null;
-    /**
-     * Linked order-level delivery address
-     */
-    deliveryAddress?: DeliveryAddress | null;
-    /**
-     * Subtotal amount of the order, excluding canceled appointments
-     */
-    subtotal: number;
-    /**
-     * Total amount of the order, including canceled appointments and taxes
-     */
-    total: number;
-    /**
-     * Total tax amount of the order, excluding canceled appointments
-     */
-    totalTax: number;
-    /**
-     * Total amount still due to be paid for the order. Derived from the current total (which excludes canceled appointments and reflects current add-ons and discounts) minus the net amount already held (paid minus refunded). Never negative — when the customer has overpaid the current total, the surplus surfaces via dueToRefund instead.
-     */
-    dueToPay: number;
-    /**
-     * Total amount paid for the order
-     */
-    paidTotal: number;
-    /**
-     * Total amount refunded for the order
-     */
-    refundedTotal: number;
-    /**
-     * Balance of the order; based on paid and refunded amounts
-     */
-    balance: number;
-    /**
-     * Total amount owed back to the customer. Derived from the net amount held (paid minus refunded) minus the current total. Any change that lowers the current total below what the customer has already paid — a canceled appointment, a removed or reduced add-on, or a discount that is restored on reevaluation — surfaces the surplus here. Never negative.
-     */
-    dueToRefund: number;
-    /**
-     * Whether the order is fully paid
-     */
-    isFullyPaid: boolean;
-    /**
-     * Whether everything the customer paid has been refunded (paid something, nothing held).
-     */
-    isFullyRefunded: boolean;
-    /**
-     * Payment status of the order
-     */
-    paymentStatus: 'unpaid' | 'paid' | 'partially-paid' | 'voided';
-    /**
-     * Refund status of the order
-     */
-    refundStatus: 'refund-owed' | 'partially-refunded' | 'fully-refunded' | 'unrefunded';
-    /**
-     * Fulfillment status of the order
-     */
-    fulfillmentStatus: 'partially-fulfilled' | 'fulfilled' | 'unfulfilled';
-    /**
-     * Customer who placed the order
-     */
-    customer: OrderListCustomerWritable;
-    /**
-     * Line items in the order
-     */
-    lineItems: Array<OrderListLineItem>;
-    /**
-     * Transactions associated with this order
-     */
-    transactions: Array<OrderListTransaction>;
-};
-
-export type OrderDetailCustomerWritable = {
-    /**
-     * Unique identifier of the customer
-     */
-    id: string;
-    /**
-     * External customer identifier from integrated system
-     */
-    externalId: string;
-    /**
-     * Customer first name
-     */
-    firstName: string | null;
-    /**
-     * Customer last name
-     */
-    lastName: string | null;
-    /**
-     * Customer email address
-     */
-    email: string | null;
-    /**
-     * Customer phone number
-     */
-    phone: string | null;
-    /**
-     * ID of the store that owns this customer record
-     */
-    storeId: string;
-    language: LanguageCode;
-    /**
-     * Customer refresh token for authentication
-     */
-    refreshToken: string | null;
-    /**
-     * Date when the customer record was created
-     */
-    createdAt: string;
-    /**
-     * Date when the customer record was last updated
-     */
-    updatedAt: string | null;
-    /**
-     * Date and time when the customer verified email
-     */
-    emailVerifiedAt: string | null;
-    /**
-     * Date and time when the order was soft-deleted
-     */
-    deletedAt: string | null;
-    /**
-     * Indicates whether customer email is verified
-     */
-    isEmailVerified: boolean;
-    /**
-     * Indicates whether customer password is set
-     */
-    isPasswordSet: boolean;
-};
-
-export type OrderDetailResponseWritable = {
-    /**
-     * Unique identifier of the order
-     */
-    id: string;
-    /**
-     * The currency used by the customer when placing the order.
-     */
-    paymentCurrencyCode: string;
-    /**
-     * Whether the taxes are included in the order subtotal.
-     */
-    taxesIncluded: boolean;
-    /**
-     * External order ID from user's platform (if any)
-     */
-    externalId: string | null;
-    /**
-     * External order name/reference from user's platform
-     */
-    externalName: string | null;
-    /**
-     * Generated order name for the user (starts at 1001 and increments)
-     */
-    name: string;
-    /**
-     * ID of the customer who placed the order
-     */
-    customerId: string | null;
-    /**
-     * Snapshot of the customer first name captured when the order was placed
-     */
-    customerFirstName?: string | null;
-    /**
-     * Snapshot of the customer last name captured when the order was placed
-     */
-    customerLastName?: string | null;
-    /**
-     * Snapshot of the customer email captured when the order was placed
-     */
-    customerEmail?: string | null;
-    /**
-     * Snapshot of the customer phone captured when the order was placed
-     */
-    customerPhone?: string | null;
-    /**
-     * ID of the linked billing address
-     */
-    billingAddressId?: string | null;
-    /**
-     * ID of the linked order-level delivery address
-     */
-    deliveryAddressId?: string | null;
-    /**
-     * Billing bill-to first name
-     *
-     * @deprecated
-     */
-    billingFirstName?: string | null;
-    /**
-     * Billing bill-to last name
-     *
-     * @deprecated
-     */
-    billingLastName?: string | null;
-    /**
-     * Billing company name
-     *
-     * @deprecated
-     */
-    billingCompanyName?: string | null;
-    /**
-     * Billing tax registration id (VAT / GST / …)
-     *
-     * @deprecated
-     */
-    billingTaxRegistrationId?: string | null;
-    /**
-     * Billing address line 1
-     *
-     * @deprecated
-     */
-    billingAddressLine1?: string | null;
-    /**
-     * Billing address line 2
-     *
-     * @deprecated
-     */
-    billingAddressLine2?: string | null;
-    /**
-     * Billing city
-     *
-     * @deprecated
-     */
-    billingCity?: string | null;
-    /**
-     * Billing state/province
-     *
-     * @deprecated
-     */
-    billingState?: string | null;
-    /**
-     * Billing postal/zip code
-     *
-     * @deprecated
-     */
-    billingPostalCode?: string | null;
-    /**
-     * Billing country
-     *
-     * @deprecated
-     */
-    billingCountry?: string | null;
-    /**
-     * ID of the store that owns the order
-     */
-    storeId: string | null;
-    /**
-     * ID of the cart from which the order was created
-     */
-    cartId: string | null;
-    /**
-     * Google Ads click ID captured at the time of booking
-     */
-    gclid?: string | null;
-    /**
-     * Date and time when the order was created
-     */
-    createdAt: string;
-    /**
-     * Date and time when the order was last updated
-     */
-    updatedAt: string | null;
-    /**
-     * When the order must be paid by. After this moment an order with nothing paid is cancelled: its appointments are cancelled, open invoices voided, and the order kept on record with nothing due. Null when the store has no payment deadline or nothing was due.
-     */
-    paymentDueAt?: string | null;
-    /**
-     * When the merchant must approve the booking by (the review deadline of the confirmation settings). Unapproved bookings are cancelled after this moment. Null when no approval is pending or no deadline applies.
-     */
-    approvalDueAt?: string | null;
-    /**
-     * When the order was cancelled as a whole. Null for active orders.
-     */
-    cancelledAt?: string | null;
-    cancelReason?: OrderCancelReason | null;
-    /**
-     * Date and time when the order was soft-deleted
-     */
-    deletedAt: string | null;
-    /**
-     * Linked billing address
-     */
-    billingAddress?: CustomerAddress | null;
-    /**
-     * Linked order-level delivery address
-     */
-    deliveryAddress?: DeliveryAddress | null;
-    /**
-     * Subtotal amount of the order, excluding canceled appointments
-     */
-    subtotal: number;
-    /**
-     * Total amount of the order, including canceled appointments and taxes
-     */
-    total: number;
-    /**
-     * Total tax amount of the order, excluding canceled appointments
-     */
-    totalTax: number;
-    /**
-     * Total amount still due to be paid for the order. Derived from the current total (which excludes canceled appointments and reflects current add-ons and discounts) minus the net amount already held (paid minus refunded). Never negative — when the customer has overpaid the current total, the surplus surfaces via dueToRefund instead.
-     */
-    dueToPay: number;
-    /**
-     * Total amount paid for the order
-     */
-    paidTotal: number;
-    /**
-     * Total amount refunded for the order
-     */
-    refundedTotal: number;
-    /**
-     * Balance of the order; based on paid and refunded amounts
-     */
-    balance: number;
-    /**
-     * Total amount owed back to the customer. Derived from the net amount held (paid minus refunded) minus the current total. Any change that lowers the current total below what the customer has already paid — a canceled appointment, a removed or reduced add-on, or a discount that is restored on reevaluation — surfaces the surplus here. Never negative.
-     */
-    dueToRefund: number;
-    /**
-     * Whether the order is fully paid
-     */
-    isFullyPaid: boolean;
-    /**
-     * Whether everything the customer paid has been refunded (paid something, nothing held).
-     */
-    isFullyRefunded: boolean;
-    /**
-     * Payment status of the order
-     */
-    paymentStatus: 'unpaid' | 'paid' | 'partially-paid' | 'voided';
-    /**
-     * Refund status of the order
-     */
-    refundStatus: 'refund-owed' | 'partially-refunded' | 'fully-refunded' | 'unrefunded';
-    /**
-     * Fulfillment status of the order
-     */
-    fulfillmentStatus: 'partially-fulfilled' | 'fulfilled' | 'unfulfilled';
-    /**
-     * Customer who placed the order
-     */
-    customer: OrderDetailCustomerWritable;
-    /**
-     * Line items in the order
-     */
-    lineItems: Array<OrderDetailLineItem>;
-    /**
-     * Transactions associated with this order
-     */
-    transactions: Array<OrderDetailTransaction>;
-    /**
-     * Refunds associated with this order
-     */
-    refunds: Array<OrderDetailRefund>;
-};
-
-export type CartCustomerWritable = {
-    /**
-     * Unique identifier of the customer
-     */
-    id: string;
-    /**
-     * External customer identifier from integrated system
-     */
-    externalId: string;
-    /**
-     * Customer first name
-     */
-    firstName: string | null;
-    /**
-     * Customer last name
-     */
-    lastName: string | null;
-    /**
-     * Customer email address
-     */
-    email: string | null;
-    /**
-     * Customer phone number
-     */
-    phone: string | null;
-    /**
-     * ID of the store that owns this customer record
-     */
-    storeId: string;
-    language: LanguageCode;
-    /**
-     * Customer refresh token for authentication
-     */
-    refreshToken: string | null;
-    /**
-     * Date when the customer record was created
-     */
-    createdAt: string;
-    /**
-     * Date when the customer record was last updated
-     */
-    updatedAt: string | null;
-    /**
-     * Date and time when the customer verified email
-     */
-    emailVerifiedAt: string | null;
-    /**
-     * Date and time when the order was soft-deleted
-     */
-    deletedAt: string | null;
-    /**
-     * Indicates whether customer email is verified
-     */
-    isEmailVerified: boolean;
-    /**
-     * Indicates whether customer password is set
-     */
-    isPasswordSet: boolean;
-};
-
-export type CartResponseWritable = {
-    /**
-     * Unique identifier of the cart
-     */
-    id: string;
-    /**
-     * ID of the store that owns the cart
-     */
-    storeId: string;
-    /**
-     * ID of the customer who owns the cart
-     */
-    customerId: string | null;
-    /**
-     * Snapshot of the customer first name captured at checkout
-     */
-    customerFirstName?: string | null;
-    /**
-     * Snapshot of the customer last name captured at checkout
-     */
-    customerLastName?: string | null;
-    /**
-     * Snapshot of the customer email captured at checkout
-     */
-    customerEmail?: string | null;
-    /**
-     * Snapshot of the customer phone captured at checkout
-     */
-    customerPhone?: string | null;
-    /**
-     * ID of the linked billing address
-     */
-    billingAddressId?: string | null;
-    /**
-     * ID of the linked order-level delivery address
-     */
-    deliveryAddressId?: string | null;
-    /**
-     * Billing bill-to first name
-     *
-     * @deprecated
-     */
-    billingFirstName?: string | null;
-    /**
-     * Billing bill-to last name
-     *
-     * @deprecated
-     */
-    billingLastName?: string | null;
-    /**
-     * Billing company name
-     *
-     * @deprecated
-     */
-    billingCompanyName?: string | null;
-    /**
-     * Billing tax registration id (VAT / GST / …)
-     *
-     * @deprecated
-     */
-    billingTaxRegistrationId?: string | null;
-    /**
-     * Billing address line 1
-     *
-     * @deprecated
-     */
-    billingAddressLine1?: string | null;
-    /**
-     * Billing address line 2
-     *
-     * @deprecated
-     */
-    billingAddressLine2?: string | null;
-    /**
-     * Billing city
-     *
-     * @deprecated
-     */
-    billingCity?: string | null;
-    /**
-     * Billing state/province
-     *
-     * @deprecated
-     */
-    billingState?: string | null;
-    /**
-     * Billing postal/zip code
-     *
-     * @deprecated
-     */
-    billingPostalCode?: string | null;
-    /**
-     * Billing country
-     *
-     * @deprecated
-     */
-    billingCountry?: string | null;
-    /**
-     * Cart status
-     */
-    status: 'active' | 'converted' | 'abandoned';
-    /**
-     * Payment currency code for the cart totals
-     */
-    paymentCurrencyCode: string;
-    /**
-     * Whether taxes are included in prices
-     */
-    taxesIncluded: boolean;
-    /**
-     * When cart should expire
-     */
-    expiresAt: string | null;
-    /**
-     * Number of times the cart expiration has been extended
-     */
-    extensionsCount: number;
-    /**
-     * Applied promo/discount code for this cart
-     */
-    appliedDiscountCode: string | null;
-    /**
-     * Created at timestamp
-     */
-    createdAt: string;
-    /**
-     * Updated at timestamp
-     */
-    updatedAt: string | null;
-    /**
-     * Linked billing address
-     */
-    billingAddress?: CustomerAddress | null;
-    /**
-     * Linked order-level delivery address
-     */
-    deliveryAddress?: DeliveryAddress | null;
-    /**
-     * Subtotal amount of the cart
-     */
-    subtotal: number;
-    /**
-     * Total tax amount of the cart
-     */
-    totalTax: number;
-    /**
-     * Grand total of the cart
-     */
-    total: number;
-    /**
-     * Applied discounts aggregated across all cart items
-     */
-    appliedDiscounts: Array<AppliedDiscount>;
-    /**
-     * Amount of credit consumed by this cart (minutes or currency; null if no credit applied)
-     */
-    creditCovered?: number | null;
-    /**
-     * Credit balance remaining after this booking (minutes or currency; null if none)
-     */
-    creditRemaining?: number | null;
-    /**
-     * Value type of the applied credit ('time' or 'fixed_amount'); null if none
-     */
-    creditValueType?: string | null;
-    /**
-     * Customer who owns the cart. Only returned when the request is signed in as this customer, or when this cart's checkout/booking created the customer; otherwise null (an existing customer matched by email is attached but not exposed).
-     */
-    customer: CartCustomerWritable | null;
-    /**
-     * Items in the cart
-     */
-    items: Array<CartItem>;
-    /**
-     * Payment records associated with the cart
-     */
-    payments: Array<CartPayment>;
-};
-
-export type CheckoutStartCartCustomerWritable = {
-    /**
-     * Unique identifier of the customer
-     */
-    id: string;
-    /**
-     * External customer identifier from integrated system
-     */
-    externalId: string;
-    /**
-     * Customer first name
-     */
-    firstName: string | null;
-    /**
-     * Customer last name
-     */
-    lastName: string | null;
-    /**
-     * Customer email address
-     */
-    email: string | null;
-    /**
-     * Customer phone number
-     */
-    phone: string | null;
-    /**
-     * ID of the store that owns this customer record
-     */
-    storeId: string;
-    language: LanguageCode;
-    /**
-     * Customer refresh token for authentication
-     */
-    refreshToken: string | null;
-    /**
-     * Date when the customer record was created
-     */
-    createdAt: string;
-    /**
-     * Date when the customer record was last updated
-     */
-    updatedAt: string | null;
-    /**
-     * Date and time when the customer verified email
-     */
-    emailVerifiedAt: string | null;
-    /**
-     * Date and time when the order was soft-deleted
-     */
-    deletedAt: string | null;
-    /**
-     * Indicates whether customer email is verified
-     */
-    isEmailVerified: boolean;
-    /**
-     * Indicates whether customer password is set
-     */
-    isPasswordSet: boolean;
-};
-
-export type CheckoutStartCartWritable = {
-    /**
-     * Unique identifier of the cart
-     */
-    id: string;
-    /**
-     * ID of the store that owns the cart
-     */
-    storeId: string;
-    /**
-     * ID of the customer who owns the cart
-     */
-    customerId: string | null;
-    /**
-     * Snapshot of the customer first name captured at checkout
-     */
-    customerFirstName?: string | null;
-    /**
-     * Snapshot of the customer last name captured at checkout
-     */
-    customerLastName?: string | null;
-    /**
-     * Snapshot of the customer email captured at checkout
-     */
-    customerEmail?: string | null;
-    /**
-     * Snapshot of the customer phone captured at checkout
-     */
-    customerPhone?: string | null;
-    /**
-     * ID of the linked billing address
-     */
-    billingAddressId?: string | null;
-    /**
-     * ID of the linked order-level delivery address
-     */
-    deliveryAddressId?: string | null;
-    /**
-     * Billing bill-to first name
-     *
-     * @deprecated
-     */
-    billingFirstName?: string | null;
-    /**
-     * Billing bill-to last name
-     *
-     * @deprecated
-     */
-    billingLastName?: string | null;
-    /**
-     * Billing company name
-     *
-     * @deprecated
-     */
-    billingCompanyName?: string | null;
-    /**
-     * Billing tax registration id (VAT / GST / …)
-     *
-     * @deprecated
-     */
-    billingTaxRegistrationId?: string | null;
-    /**
-     * Billing address line 1
-     *
-     * @deprecated
-     */
-    billingAddressLine1?: string | null;
-    /**
-     * Billing address line 2
-     *
-     * @deprecated
-     */
-    billingAddressLine2?: string | null;
-    /**
-     * Billing city
-     *
-     * @deprecated
-     */
-    billingCity?: string | null;
-    /**
-     * Billing state/province
-     *
-     * @deprecated
-     */
-    billingState?: string | null;
-    /**
-     * Billing postal/zip code
-     *
-     * @deprecated
-     */
-    billingPostalCode?: string | null;
-    /**
-     * Billing country
-     *
-     * @deprecated
-     */
-    billingCountry?: string | null;
-    /**
-     * Cart status
-     */
-    status: 'active' | 'converted' | 'abandoned';
-    /**
-     * Payment currency code for the cart totals
-     */
-    paymentCurrencyCode: string;
-    /**
-     * Whether taxes are included in prices
-     */
-    taxesIncluded: boolean;
-    /**
-     * When cart should expire
-     */
-    expiresAt: string | null;
-    /**
-     * Number of times the cart expiration has been extended
-     */
-    extensionsCount: number;
-    /**
-     * Applied promo/discount code for this cart
-     */
-    appliedDiscountCode: string | null;
-    /**
-     * Created at timestamp
-     */
-    createdAt: string;
-    /**
-     * Updated at timestamp
-     */
-    updatedAt: string | null;
-    /**
-     * Linked billing address
-     */
-    billingAddress?: CustomerAddress | null;
-    /**
-     * Linked order-level delivery address
-     */
-    deliveryAddress?: DeliveryAddress | null;
-    /**
-     * Subtotal amount of the cart
-     */
-    subtotal: number;
-    /**
-     * Total tax amount of the cart
-     */
-    totalTax: number;
-    /**
-     * Grand total of the cart
-     */
-    total: number;
-    /**
-     * Applied discounts aggregated across all cart items
-     */
-    appliedDiscounts: Array<AppliedDiscount>;
-    /**
-     * Amount of credit consumed by this cart (minutes or currency; null if no credit applied)
-     */
-    creditCovered?: number | null;
-    /**
-     * Credit balance remaining after this booking (minutes or currency; null if none)
-     */
-    creditRemaining?: number | null;
-    /**
-     * Value type of the applied credit ('time' or 'fixed_amount'); null if none
-     */
-    creditValueType?: string | null;
-    /**
-     * Customer who owns the cart. Only returned when the request is signed in as this customer, or when this cart's checkout/booking created the customer; otherwise null (an existing customer matched by email is attached but not exposed).
-     */
-    customer?: CheckoutStartCartCustomerWritable | null;
-    /**
-     * Items in the cart
-     */
-    items?: Array<CheckoutStartCartItem>;
-    /**
-     * Payment records associated with the cart
-     */
-    payments?: Array<CheckoutStartCartPayment>;
-};
-
-export type CheckoutStartResponseWritable = {
-    provider: PaymentProviderName;
-    /**
-     * Stripe client secret for payment confirmation
-     */
-    clientSecret?: string | null;
-    /**
-     * Redirect URL for external payment providers
-     */
-    redirectUrl?: string | null;
-    /**
-     * Stripe connected account ID
-     */
-    stripeAccountId?: string | null;
-    /**
-     * Stripe platform publishable key matching the connected account mode (test/live)
-     */
-    publishableKey?: string | null;
-    /**
-     * Cart payment record ID
-     */
-    paymentId: string;
-    /**
-     * Updated cart
-     */
-    cart: CheckoutStartCartWritable;
-    /**
-     * IDs of invalid cart items that were removed
-     */
-    invalidItemIds: Array<string>;
-    /**
-     * IDs of expired cart items that were revived
-     */
-    revivedItemIds: Array<string>;
-    /**
-     * True when an applied discount code was cleared during revalidation
-     */
-    discountCodeCleared?: boolean | null;
-};
-
-export type CheckoutOrderCustomerWritable = {
-    /**
-     * Unique identifier of the customer
-     */
-    id: string;
-    /**
-     * External customer identifier from integrated system
-     */
-    externalId: string;
-    /**
-     * Customer first name
-     */
-    firstName: string | null;
-    /**
-     * Customer last name
-     */
-    lastName: string | null;
-    /**
-     * Customer email address
-     */
-    email: string | null;
-    /**
-     * Customer phone number
-     */
-    phone: string | null;
-    /**
-     * ID of the store that owns this customer record
-     */
-    storeId: string;
-    language: LanguageCode;
-    /**
-     * Customer refresh token for authentication
-     */
-    refreshToken: string | null;
-    /**
-     * Date when the customer record was created
-     */
-    createdAt: string;
-    /**
-     * Date when the customer record was last updated
-     */
-    updatedAt: string | null;
-    /**
-     * Date and time when the customer verified email
-     */
-    emailVerifiedAt: string | null;
-    /**
-     * Date and time when the order was soft-deleted
-     */
-    deletedAt: string | null;
-    /**
-     * Indicates whether customer email is verified
-     */
-    isEmailVerified: boolean;
-    /**
-     * Indicates whether customer password is set
-     */
-    isPasswordSet: boolean;
-};
-
-export type CheckoutOrderWritable = {
-    /**
-     * Unique identifier of the order
-     */
-    id: string;
-    /**
-     * The currency used by the customer when placing the order.
-     */
-    paymentCurrencyCode: string;
-    /**
-     * Whether the taxes are included in the order subtotal.
-     */
-    taxesIncluded: boolean;
-    /**
-     * External order ID from user's platform (if any)
-     */
-    externalId: string | null;
-    /**
-     * External order name/reference from user's platform
-     */
-    externalName: string | null;
-    /**
-     * Generated order name for the user (starts at 1001 and increments)
-     */
-    name: string;
-    /**
-     * ID of the customer who placed the order
-     */
-    customerId: string | null;
-    /**
-     * Snapshot of the customer first name captured when the order was placed
-     */
-    customerFirstName?: string | null;
-    /**
-     * Snapshot of the customer last name captured when the order was placed
-     */
-    customerLastName?: string | null;
-    /**
-     * Snapshot of the customer email captured when the order was placed
-     */
-    customerEmail?: string | null;
-    /**
-     * Snapshot of the customer phone captured when the order was placed
-     */
-    customerPhone?: string | null;
-    /**
-     * ID of the linked billing address
-     */
-    billingAddressId?: string | null;
-    /**
-     * ID of the linked order-level delivery address
-     */
-    deliveryAddressId?: string | null;
-    /**
-     * Billing bill-to first name
-     *
-     * @deprecated
-     */
-    billingFirstName?: string | null;
-    /**
-     * Billing bill-to last name
-     *
-     * @deprecated
-     */
-    billingLastName?: string | null;
-    /**
-     * Billing company name
-     *
-     * @deprecated
-     */
-    billingCompanyName?: string | null;
-    /**
-     * Billing tax registration id (VAT / GST / …)
-     *
-     * @deprecated
-     */
-    billingTaxRegistrationId?: string | null;
-    /**
-     * Billing address line 1
-     *
-     * @deprecated
-     */
-    billingAddressLine1?: string | null;
-    /**
-     * Billing address line 2
-     *
-     * @deprecated
-     */
-    billingAddressLine2?: string | null;
-    /**
-     * Billing city
-     *
-     * @deprecated
-     */
-    billingCity?: string | null;
-    /**
-     * Billing state/province
-     *
-     * @deprecated
-     */
-    billingState?: string | null;
-    /**
-     * Billing postal/zip code
-     *
-     * @deprecated
-     */
-    billingPostalCode?: string | null;
-    /**
-     * Billing country
-     *
-     * @deprecated
-     */
-    billingCountry?: string | null;
-    /**
-     * ID of the store that owns the order
-     */
-    storeId: string | null;
-    /**
-     * ID of the cart from which the order was created
-     */
-    cartId: string | null;
-    /**
-     * Google Ads click ID captured at the time of booking
-     */
-    gclid?: string | null;
-    /**
-     * Date and time when the order was created
-     */
-    createdAt: string;
-    /**
-     * Date and time when the order was last updated
-     */
-    updatedAt: string | null;
-    /**
-     * When the order must be paid by. After this moment an order with nothing paid is cancelled: its appointments are cancelled, open invoices voided, and the order kept on record with nothing due. Null when the store has no payment deadline or nothing was due.
-     */
-    paymentDueAt?: string | null;
-    /**
-     * When the merchant must approve the booking by (the review deadline of the confirmation settings). Unapproved bookings are cancelled after this moment. Null when no approval is pending or no deadline applies.
-     */
-    approvalDueAt?: string | null;
-    /**
-     * When the order was cancelled as a whole. Null for active orders.
-     */
-    cancelledAt?: string | null;
-    cancelReason?: OrderCancelReason | null;
-    /**
-     * Date and time when the order was soft-deleted
-     */
-    deletedAt: string | null;
-    /**
-     * Linked billing address
-     */
-    billingAddress?: CustomerAddress | null;
-    /**
-     * Linked order-level delivery address
-     */
-    deliveryAddress?: DeliveryAddress | null;
-    /**
-     * Subtotal amount of the order, excluding canceled appointments
-     */
-    subtotal: number;
-    /**
-     * Total amount of the order, including canceled appointments and taxes
-     */
-    total: number;
-    /**
-     * Total tax amount of the order, excluding canceled appointments
-     */
-    totalTax: number;
-    /**
-     * Total amount still due to be paid for the order. Derived from the current total (which excludes canceled appointments and reflects current add-ons and discounts) minus the net amount already held (paid minus refunded). Never negative — when the customer has overpaid the current total, the surplus surfaces via dueToRefund instead.
-     */
-    dueToPay: number;
-    /**
-     * Total amount paid for the order
-     */
-    paidTotal: number;
-    /**
-     * Total amount refunded for the order
-     */
-    refundedTotal: number;
-    /**
-     * Balance of the order; based on paid and refunded amounts
-     */
-    balance: number;
-    /**
-     * Total amount owed back to the customer. Derived from the net amount held (paid minus refunded) minus the current total. Any change that lowers the current total below what the customer has already paid — a canceled appointment, a removed or reduced add-on, or a discount that is restored on reevaluation — surfaces the surplus here. Never negative.
-     */
-    dueToRefund: number;
-    /**
-     * Whether the order is fully paid
-     */
-    isFullyPaid: boolean;
-    /**
-     * Whether everything the customer paid has been refunded (paid something, nothing held).
-     */
-    isFullyRefunded: boolean;
-    /**
-     * Payment status of the order
-     */
-    paymentStatus: 'unpaid' | 'paid' | 'partially-paid' | 'voided';
-    /**
-     * Refund status of the order
-     */
-    refundStatus: 'refund-owed' | 'partially-refunded' | 'fully-refunded' | 'unrefunded';
-    /**
-     * Fulfillment status of the order
-     */
-    fulfillmentStatus: 'partially-fulfilled' | 'fulfilled' | 'unfulfilled';
-    /**
-     * Customer who placed the order
-     */
-    customer?: CheckoutOrderCustomerWritable | null;
-    /**
-     * Line items in the order
-     */
-    lineItems?: Array<CheckoutOrderLineItem>;
-    /**
-     * Transactions associated with this order
-     */
-    transactions?: Array<CheckoutOrderTransaction>;
-};
-
-export type CheckoutResponseWritable = {
-    /**
-     * Created order
-     */
-    order: CheckoutOrderWritable;
-    /**
-     * Authentication tokens. Only included when the request is authenticated as the order customer, or when this checkout created a new customer.
-     */
-    auth?: CheckoutAuthTokens;
-    /**
-     * Customer information
-     */
-    customer?: CheckoutCustomerInfo;
-    /**
-     * How to pay, for orders placed with a manual payment method (bank transfer, cash, Stripe invoice) that still have something to pay. Absent for card payments and paid orders.
-     */
-    paymentInstructions?: PaymentInstructions;
 };
 
 export type AuthSignInData = {
