@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.4.0 (unreleased)
+
+### Added
+
+- **Fields the API already sent, now typed.** All optional, no request changes:
+  - `defaultAddress` (`NestedCustomerAddress`) on the customer of appointments, orders, carts and checkout.
+  - `order` (`NestedOrder`) on appointments, cart and checkout item appointments, and order line items.
+  - The order totals by item: `appointments`, `refundableTransactions`, `services`, `staffMembers`, `locations`
+    and `appliedDiscounts` on `OrderListItemResponse`, `OrderDetailResponse`, `CheckoutOrder` and
+    `AppointmentDetailOrder`.
+  - `integratedAppointmentLocation` (the online meeting, with `data.address` as the join link) and
+    `integratedCalendarAppointments` on `AppointmentDetailResponse`.
+  - New `Nested*` types (`NestedOrder`, `NestedAppointment`, `NestedProduct`, `NestedLocation`,
+    `NestedStaffMember`, ...) describe these nested objects.
+
+### Removed
+
+- `refreshToken` from the customer types (`SelfServiceProfileResponse`, `AppointmentDetailCustomer`,
+  `OrderDetailCustomer`, `CartCustomer`, ...). The API never sent it there. The auth responses
+  (`TokensResponse`, `CheckoutAuthTokens`, `ResolveLinkResponse`) keep theirs.
+- The `*Writable` type variants (`CartResponseWritable`, `SelfServiceProfileResponseWritable`, ...). They only
+  existed because of that write-only field; use the plain types.
+
+### Changed
+
+- The `integration` inside an appointment's meeting and calendar fields now carries only `id`, `type`, `name` and
+  the timestamps. The merchant's settings (`internalName`, `config`, `status`, `enabled`, `storeId`) are no longer
+  sent.
+
 ## 0.3.21 (2026-11-25)
 
 ### Added

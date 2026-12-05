@@ -12,6 +12,21 @@ export const zCollectionMeta = z.object({
 });
 
 /**
+ * Current status of the appointment
+ */
+export const zAppointmentStatusType = z.enum([
+    'pending',
+    'scheduled',
+    'completed',
+    'canceled'
+]).default('pending');
+
+/**
+ * Indicates who created the appointment (customer or merchant)
+ */
+export const zAppointmentCreatedByEnum = z.enum(['customer', 'merchant']).default('customer');
+
+/**
  * Language code for this translation
  */
 export const zLanguageCode = z.enum([
@@ -155,21 +170,6 @@ export const zLanguageCode = z.enum([
 ]);
 
 /**
- * Current status of the appointment
- */
-export const zAppointmentStatusType = z.enum([
-    'pending',
-    'scheduled',
-    'completed',
-    'canceled'
-]).default('pending');
-
-/**
- * Indicates who created the appointment (customer or merchant)
- */
-export const zAppointmentCreatedByEnum = z.enum(['customer', 'merchant']).default('customer');
-
-/**
  * Why the order was cancelled (unpaid, not_approved, declined, external, customer).
  */
 export const zOrderCancelReason = z.enum([
@@ -269,13 +269,6 @@ export const zNewAppointmentCustomer = z.object({
  */
 export const zStorefrontAppointmentPendingReason = z.enum(['awaiting_payment', 'awaiting_approval']);
 
-export const zQuestionAnswer = z.object({
-    questionId: z.string(),
-    question: z.string(),
-    answer: z.string().nullish(),
-    fileIds: z.array(z.string()).optional()
-});
-
 /**
  * A payment provider: stripe (card), cash, bank_transfer, shopify, stripe_invoice (Stripe-hosted invoice paid after booking) or no_payment_required (nothing to collect).
  */
@@ -287,6 +280,13 @@ export const zPaymentProviderName = z.enum([
     'stripe_invoice',
     'no_payment_required'
 ]);
+
+export const zQuestionAnswer = z.object({
+    questionId: z.string(),
+    question: z.string(),
+    answer: z.string().nullish(),
+    fileIds: z.array(z.string()).optional()
+});
 
 /**
  * Machine-readable reason. 409 CART_ALREADY_CHECKED_OUT: the cart already became an order (see `orderId`); start a new cart. 409 CART_EXPIRED: the reserved times were released and at least one is gone; start a new booking. 409 CHECKOUT_IN_PROGRESS: another submit of this cart is placing its order; retry shortly. 402 PAYMENT_NOT_AUTHORIZED: the card payment was not authorised (see `paymentStatus`); confirm the payment or use another card, then submit again. 400 PAYMENT_PROVIDER_UNAVAILABLE: the store has not enabled this payment method. 400 PAYMENT_REFERENCE_MISMATCH: the PaymentIntent sent at submit does not belong to this checkout; restart checkout.
@@ -891,6 +891,45 @@ export const zAppointmentCreatedGuest = z.object({
     createdAt: z.string().datetime()
 });
 
+export const zNestedMarketingConsent = z.object({
+    id: z.string().optional(),
+    storeId: z.string().optional(),
+    customerId: z.string().optional(),
+    customerAddressId: z.string().optional(),
+    emailState: zMarketingConsentState.optional(),
+    emailUpdatedAt: z.string().datetime().nullish(),
+    smsState: zMarketingConsentState.optional(),
+    smsUpdatedAt: z.string().datetime().nullish(),
+    whatsappState: zMarketingConsentState.optional(),
+    whatsappUpdatedAt: z.string().datetime().nullish(),
+    createdAt: z.string().datetime().optional(),
+    updatedAt: z.string().datetime().nullish()
+});
+
+export const zNestedCustomerAddress = z.object({
+    id: z.string().optional(),
+    storeId: z.string().optional(),
+    customerId: z.string().nullish(),
+    firstName: z.string().nullish(),
+    lastName: z.string().nullish(),
+    companyName: z.string().nullish(),
+    taxRegistrationId: z.string().nullish(),
+    addressLine1: z.string().nullish(),
+    addressLine2: z.string().nullish(),
+    city: z.string().nullish(),
+    state: z.string().nullish(),
+    postalCode: z.string().nullish(),
+    country: z.string().nullish(),
+    email: z.string().nullish(),
+    phone: z.string().nullish(),
+    isDefault: z.boolean().optional().default(false),
+    createdAt: z.string().datetime().optional(),
+    updatedAt: z.string().datetime().nullish(),
+    deletedAt: z.string().datetime().nullish(),
+    marketingConsent: zNestedMarketingConsent.nullish(),
+    formattedAddress: z.string().optional()
+});
+
 export const zAppointmentCreatedCustomer = z.object({
     id: z.string(),
     externalId: z.string(),
@@ -905,46 +944,275 @@ export const zAppointmentCreatedCustomer = z.object({
     emailVerifiedAt: z.string().datetime().nullable(),
     deletedAt: z.string().datetime().nullable(),
     isEmailVerified: z.boolean(),
-    isPasswordSet: z.boolean()
+    isPasswordSet: z.boolean(),
+    defaultAddress: zNestedCustomerAddress.nullish()
 });
 
-export const zAppointmentCreatedResponse = z.object({
-    id: z.string(),
-    name: z.string(),
-    productId: z.string(),
-    staffMemberId: z.string().nullable(),
-    locationId: z.string().nullable(),
-    storeId: z.string(),
-    customerId: z.string().nullable(),
-    from: z.string().datetime(),
-    to: z.string().datetime(),
-    displayAddress: z.string().nullable(),
-    addressId: z.string().nullish(),
+export const zNestedCustomer = z.object({
+    id: z.string().optional(),
+    externalId: z.string().nullish(),
+    firstName: z.string().nullish(),
+    lastName: z.string().nullish(),
+    email: z.string().nullish(),
+    phone: z.string().nullish(),
+    storeId: z.string().optional(),
+    language: zLanguageCode.optional(),
+    createdAt: z.string().datetime().optional(),
+    updatedAt: z.string().datetime().nullish(),
+    emailVerifiedAt: z.string().datetime().nullish(),
+    deletedAt: z.string().datetime().nullish(),
+    addresses: z.array(zNestedCustomerAddress).optional(),
+    defaultAddress: zNestedCustomerAddress.nullish(),
+    isEmailVerified: z.boolean().optional(),
+    isPasswordSet: z.boolean().optional()
+});
+
+export const zNestedDeliveryAddress = z.object({
+    id: z.string().optional(),
+    storeId: z.string().optional(),
+    customerId: z.string().nullish(),
+    firstName: z.string().nullish(),
+    lastName: z.string().nullish(),
+    companyName: z.string().nullish(),
     addressLine1: z.string().nullish(),
     addressLine2: z.string().nullish(),
     city: z.string().nullish(),
     state: z.string().nullish(),
     postalCode: z.string().nullish(),
     country: z.string().nullish(),
-    status: zAppointmentStatusType,
-    cancelReason: z.string().nullish(),
-    createdBy: zAppointmentCreatedByEnum,
-    reminderSentAt: z.string().datetime().nullable(),
-    numberOfAttendees: z.number().default(1),
-    customAttributes: z.record(z.string()).nullish(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime().nullable(),
-    deletedAt: z.string().datetime().nullable(),
-    deliveryAddress: zDeliveryAddress.nullish(),
-    externalOrderId: z.string().nullable(),
-    externalOrderName: z.string().nullable(),
-    pendingReason: zStorefrontAppointmentPendingReason.nullish(),
-    product: zAppointmentCreatedProduct,
-    staffMember: zAppointmentCreatedStaffMember.nullable(),
-    location: zAppointmentCreatedLocation.nullable(),
-    addOns: z.array(zAppointmentCreatedAddOn),
-    guests: z.array(zAppointmentCreatedGuest),
-    customer: zAppointmentCreatedCustomer.optional()
+    email: z.string().nullish(),
+    phone: z.string().nullish(),
+    isDefault: z.boolean().optional().default(false),
+    createdAt: z.string().datetime().optional(),
+    updatedAt: z.string().datetime().nullish(),
+    deletedAt: z.string().datetime().nullish(),
+    marketingConsent: zNestedMarketingConsent.nullish(),
+    formattedAddress: z.string().optional()
+});
+
+export const zNestedImage = z.object({
+    id: z.string().optional(),
+    externalId: z.string().nullish(),
+    url: z.string().optional(),
+    filename: z.string().nullish(),
+    mime: z.string().nullish(),
+    createdAt: z.string().datetime().optional(),
+    updatedAt: z.string().datetime().nullish(),
+    deletedAt: z.string().datetime().nullish(),
+    storeId: z.string().nullish()
+});
+
+export const zNestedProduct = z.object({
+    id: z.string().optional(),
+    productId: z.string().optional(),
+    externalId: z.string().nullish(),
+    externalVariantId: z.string().nullish(),
+    storeId: z.string().optional(),
+    slug: z.string().optional(),
+    scheduleId: z.string().nullish(),
+    productPoolId: z.string().nullish(),
+    title: z.string().nullish(),
+    variantTitle: z.string().nullish(),
+    description: z.string().nullish(),
+    imageId: z.string().nullish(),
+    color: z.enum([
+        'slate',
+        'gray',
+        'zinc',
+        'neutral',
+        'stone',
+        'red',
+        'orange',
+        'amber',
+        'yellow',
+        'lime',
+        'green',
+        'emerald',
+        'teal',
+        'cyan',
+        'sky',
+        'blue',
+        'indigo',
+        'violet',
+        'purple',
+        'fuchsia',
+        'pink',
+        'rose'
+    ]).optional().default('slate'),
+    price: z.number().optional(),
+    taxable: z.boolean().optional().default(false),
+    duration: z.number().optional(),
+    allowCustomDuration: z.boolean().optional().default(false),
+    maxDuration: z.number().optional().default(-1),
+    maxAttendees: z.number().optional().default(1),
+    maxGuests: z.number().nullish(),
+    allowGuests: z.boolean().optional().default(false),
+    allowCustomerReschedule: z.boolean().optional().default(false),
+    allowCustomerCancel: z.boolean().optional().default(false),
+    rescheduleGap: z.number().nullish(),
+    cancelGap: z.number().nullish(),
+    beforeGap: z.number().nullish(),
+    afterGap: z.number().nullish(),
+    fixedTimes: z.boolean().optional().default(false),
+    fixedStartTime: z.string().nullish(),
+    fixedEndTime: z.string().nullish(),
+    advanceScheduleThreshold: z.number().nullish().default(0),
+    sendConfirmationEmail: z.boolean().optional().default(true),
+    sendReminderEmail: z.boolean().optional().default(false),
+    sendFeedbackEmail: z.boolean().optional().default(false),
+    skipCheckout: z.boolean().optional().default(false),
+    status: z.enum(['active', 'inactive']).optional().default('active'),
+    createdAt: z.string().datetime().optional(),
+    updatedAt: z.string().datetime().nullish(),
+    deletedAt: z.string().datetime().nullish(),
+    image: zNestedImage.nullish(),
+    images: z.array(zNestedImage).optional()
+});
+
+export const zNestedStaffMember = z.object({
+    id: z.string().optional(),
+    storeId: z.string().optional(),
+    scheduleId: z.string().nullish(),
+    imageId: z.string().nullish(),
+    firstName: z.string().nullish(),
+    lastName: z.string().nullish(),
+    slug: z.string().optional(),
+    createdAt: z.string().datetime().optional(),
+    updatedAt: z.string().datetime().nullish(),
+    deletedAt: z.string().datetime().nullish(),
+    image: zNestedImage.nullish()
+});
+
+export const zNestedLocation = z.object({
+    id: z.string().optional(),
+    storeId: z.string().optional(),
+    scheduleId: z.string().nullish(),
+    title: z.string().nullish(),
+    description: z.string().nullish(),
+    slug: z.string().optional(),
+    type: z.enum([
+        'physical',
+        'online',
+        'delivery'
+    ]).optional(),
+    link: z.string().nullish(),
+    addressLine1: z.string().nullish(),
+    addressLine2: z.string().nullish(),
+    city: z.string().nullish(),
+    state: z.string().nullish(),
+    postalCode: z.string().nullish(),
+    country: z.string().nullish(),
+    displayAddress: z.string().nullish(),
+    addressPlaceId: z.string().nullish(),
+    latitude: z.number().nullish(),
+    longitude: z.number().nullish(),
+    createdAt: z.string().datetime().optional(),
+    updatedAt: z.string().datetime().nullish(),
+    deletedAt: z.string().datetime().nullish(),
+    address: z.string().nullish()
+});
+
+export const zNestedIntegration = z.object({
+    id: z.string().optional(),
+    type: z.string().optional(),
+    name: z.string().optional(),
+    createdAt: z.string().datetime().optional(),
+    updatedAt: z.string().datetime().nullish(),
+    deletedAt: z.string().datetime().nullish()
+});
+
+export const zNestedIntegratedCalendarAppointment = z.object({
+    id: z.string().optional(),
+    appointmentId: z.string().optional(),
+    integrationId: z.string().optional(),
+    externalAppointmentId: z.string().optional(),
+    createdAt: z.string().datetime().optional(),
+    updatedAt: z.string().datetime().nullish(),
+    integration: zNestedIntegration.nullish()
+});
+
+export const zNestedIntegratedAppointmentLocationData = z.object({
+    address: z.string().optional(),
+    password: z.string().nullish()
+});
+
+export const zNestedIntegratedAppointmentLocation = z.object({
+    id: z.string().optional(),
+    appointmentId: z.string().optional(),
+    integrationId: z.string().optional(),
+    externalLocationId: z.string().optional(),
+    createdAt: z.string().datetime().optional(),
+    updatedAt: z.string().datetime().nullish(),
+    integration: zNestedIntegration.nullish(),
+    data: zNestedIntegratedAppointmentLocationData.nullish()
+});
+
+export const zNestedAddOn = z.object({
+    id: z.string().optional(),
+    externalId: z.string().nullish(),
+    externalVariantId: z.string().nullish(),
+    storeId: z.string().optional(),
+    slug: z.string().optional(),
+    title: z.string().nullish(),
+    description: z.string().nullish(),
+    imageId: z.string().nullish(),
+    color: z.enum([
+        'slate',
+        'gray',
+        'zinc',
+        'neutral',
+        'stone',
+        'red',
+        'orange',
+        'amber',
+        'yellow',
+        'lime',
+        'green',
+        'emerald',
+        'teal',
+        'cyan',
+        'sky',
+        'blue',
+        'indigo',
+        'violet',
+        'purple',
+        'fuchsia',
+        'pink',
+        'rose'
+    ]).optional().default('slate'),
+    price: z.number().optional(),
+    taxable: z.boolean().optional().default(true),
+    durationMultiplied: z.boolean().optional().default(false),
+    maxQuantity: z.number().gte(1).nullish(),
+    status: z.enum(['active', 'inactive']).optional().default('active'),
+    createdAt: z.string().datetime().optional(),
+    updatedAt: z.string().datetime().nullish(),
+    deletedAt: z.string().datetime().nullish(),
+    image: zNestedImage.nullish(),
+    images: z.array(zNestedImage).optional()
+});
+
+export const zNestedAppointmentAddOn = z.object({
+    id: z.string().optional(),
+    appointmentId: z.string().optional(),
+    addOnId: z.string().optional(),
+    quantity: z.number().optional().default(1),
+    createdAt: z.string().datetime().optional(),
+    addOn: zNestedAddOn.nullish()
+});
+
+export const zNestedAppointmentGuest = z.object({
+    id: z.string().optional(),
+    appointmentId: z.string().optional(),
+    email: z.string().optional(),
+    createdAt: z.string().datetime().optional()
+});
+
+export const zNestedAppliedDiscount = z.object({
+    id: z.string().optional(),
+    title: z.string().optional(),
+    totalAmount: z.number().optional(),
+    code: z.string().nullish()
 });
 
 export const zAppointmentListItemProduct = z.object({
@@ -1070,7 +1338,8 @@ export const zAppointmentListItemCustomer = z.object({
     emailVerifiedAt: z.string().datetime().nullable(),
     deletedAt: z.string().datetime().nullable(),
     isEmailVerified: z.boolean(),
-    isPasswordSet: z.boolean()
+    isPasswordSet: z.boolean(),
+    defaultAddress: zNestedCustomerAddress.nullish()
 });
 
 export const zAppointmentListItemOrderLineItem = z.object({
@@ -1146,45 +1415,6 @@ export const zAppointmentListItemAddOn = z.object({
     quantity: z.number().default(1),
     createdAt: z.string().datetime(),
     addOn: zAppointmentListItemAddOnItem
-});
-
-export const zAppointmentListItemResponse = z.object({
-    id: z.string(),
-    name: z.string(),
-    productId: z.string(),
-    staffMemberId: z.string().nullable(),
-    locationId: z.string().nullable(),
-    storeId: z.string(),
-    customerId: z.string().nullable(),
-    from: z.string().datetime(),
-    to: z.string().datetime(),
-    displayAddress: z.string().nullable(),
-    addressId: z.string().nullish(),
-    addressLine1: z.string().nullish(),
-    addressLine2: z.string().nullish(),
-    city: z.string().nullish(),
-    state: z.string().nullish(),
-    postalCode: z.string().nullish(),
-    country: z.string().nullish(),
-    status: zAppointmentStatusType,
-    cancelReason: z.string().nullish(),
-    createdBy: zAppointmentCreatedByEnum,
-    reminderSentAt: z.string().datetime().nullable(),
-    numberOfAttendees: z.number().default(1),
-    customAttributes: z.record(z.string()).nullish(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime().nullable(),
-    deletedAt: z.string().datetime().nullable(),
-    deliveryAddress: zDeliveryAddress.nullish(),
-    externalOrderId: z.string().nullable(),
-    externalOrderName: z.string().nullable(),
-    pendingReason: zStorefrontAppointmentPendingReason.nullish(),
-    product: zAppointmentListItemProduct,
-    staffMember: zAppointmentListItemStaffMember.nullable(),
-    location: zAppointmentListItemLocation.nullable(),
-    customer: zAppointmentListItemCustomer,
-    orderLineItem: zAppointmentListItemOrderLineItem.nullable(),
-    addOns: z.array(zAppointmentListItemAddOn)
 });
 
 export const zAppointmentDetailProduct = z.object({
@@ -1310,7 +1540,8 @@ export const zAppointmentDetailCustomer = z.object({
     emailVerifiedAt: z.string().datetime().nullable(),
     deletedAt: z.string().datetime().nullable(),
     isEmailVerified: z.boolean(),
-    isPasswordSet: z.boolean()
+    isPasswordSet: z.boolean(),
+    defaultAddress: zNestedCustomerAddress.nullish()
 });
 
 export const zAppointmentDetailAddOnItem = z.object({
@@ -1566,42 +1797,6 @@ export const zAppointmentDetailOrderItemLocation = z.object({
     address: z.string().nullable()
 });
 
-export const zAppointmentDetailOrderItemAppointment = z.object({
-    id: z.string(),
-    name: z.string(),
-    productId: z.string(),
-    staffMemberId: z.string().nullable(),
-    locationId: z.string().nullable(),
-    storeId: z.string(),
-    customerId: z.string().nullable(),
-    from: z.string().datetime(),
-    to: z.string().datetime(),
-    displayAddress: z.string().nullable(),
-    addressId: z.string().nullish(),
-    addressLine1: z.string().nullish(),
-    addressLine2: z.string().nullish(),
-    city: z.string().nullish(),
-    state: z.string().nullish(),
-    postalCode: z.string().nullish(),
-    country: z.string().nullish(),
-    status: zAppointmentStatusType,
-    cancelReason: z.string().nullish(),
-    createdBy: zAppointmentCreatedByEnum,
-    reminderSentAt: z.string().datetime().nullable(),
-    numberOfAttendees: z.number().default(1),
-    customAttributes: z.record(z.string()).nullish(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime().nullable(),
-    deletedAt: z.string().datetime().nullable(),
-    deliveryAddress: zDeliveryAddress.nullish(),
-    externalOrderId: z.string().nullable(),
-    externalOrderName: z.string().nullable(),
-    pendingReason: zStorefrontAppointmentPendingReason.nullish(),
-    product: zAppointmentDetailOrderItemProduct,
-    staffMember: zAppointmentDetailOrderItemStaffMember.nullable(),
-    location: zAppointmentDetailOrderItemLocation.nullable()
-});
-
 export const zAppointmentDetailOrderItemAddOnItem = z.object({
     id: z.string(),
     externalId: z.string(),
@@ -1667,163 +1862,6 @@ export const zAppointmentDetailOrderItemAddOn = z.object({
     refundedQuantity: z.number(),
     refundableQuantity: z.number(),
     addOn: zAppointmentDetailOrderItemAddOnItem
-});
-
-export const zAppointmentDetailOrderItem = z.object({
-    orderId: z.string().nullable(),
-    appointmentId: z.string().nullable(),
-    externalId: z.string().nullable(),
-    originalUnitPrice: z.number(),
-    discountedUnitPrice: z.number(),
-    unitTaxAmount: z.number(),
-    quantity: z.number(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime().nullable(),
-    deletedAt: z.string().datetime().nullable(),
-    addOnSubtotal: z.number(),
-    addOnTotalTax: z.number(),
-    originalSubtotal: z.number(),
-    totalDiscount: z.number(),
-    discountedSubtotal: z.number(),
-    discountedTotal: z.number(),
-    totalTax: z.number(),
-    refundedQuantity: z.number(),
-    refundableQuantity: z.number(),
-    appointment: zAppointmentDetailOrderItemAppointment,
-    addOnLineItems: z.array(zAppointmentDetailOrderItemAddOn)
-});
-
-export const zAppointmentDetailOrder = z.object({
-    id: z.string(),
-    paymentCurrencyCode: z.string(),
-    taxesIncluded: z.boolean(),
-    externalId: z.string().nullable(),
-    externalName: z.string().nullable(),
-    name: z.string(),
-    customerId: z.string().nullable(),
-    customerFirstName: z.string().nullish(),
-    customerLastName: z.string().nullish(),
-    customerEmail: z.string().nullish(),
-    customerPhone: z.string().nullish(),
-    billingAddressId: z.string().nullish(),
-    deliveryAddressId: z.string().nullish(),
-    billingFirstName: z.string().nullish(),
-    billingLastName: z.string().nullish(),
-    billingCompanyName: z.string().nullish(),
-    billingTaxRegistrationId: z.string().nullish(),
-    billingAddressLine1: z.string().nullish(),
-    billingAddressLine2: z.string().nullish(),
-    billingCity: z.string().nullish(),
-    billingState: z.string().nullish(),
-    billingPostalCode: z.string().nullish(),
-    billingCountry: z.string().nullish(),
-    storeId: z.string().nullable(),
-    cartId: z.string().nullable(),
-    gclid: z.string().nullish(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime().nullable(),
-    paymentDueAt: z.string().datetime().nullish(),
-    approvalDueAt: z.string().datetime().nullish(),
-    cancelledAt: z.string().datetime().nullish(),
-    cancelReason: zOrderCancelReason.nullish(),
-    deletedAt: z.string().datetime().nullable(),
-    billingAddress: zCustomerAddress.nullish(),
-    deliveryAddress: zDeliveryAddress.nullish(),
-    subtotal: z.number(),
-    total: z.number(),
-    totalTax: z.number(),
-    dueToPay: z.number(),
-    paidTotal: z.number(),
-    refundedTotal: z.number(),
-    balance: z.number(),
-    dueToRefund: z.number(),
-    isFullyPaid: z.boolean(),
-    isFullyRefunded: z.boolean(),
-    paymentStatus: z.enum([
-        'unpaid',
-        'paid',
-        'partially-paid',
-        'voided'
-    ]),
-    refundStatus: z.enum([
-        'refund-owed',
-        'partially-refunded',
-        'fully-refunded',
-        'unrefunded'
-    ]),
-    fulfillmentStatus: z.enum([
-        'partially-fulfilled',
-        'fulfilled',
-        'unfulfilled'
-    ]),
-    transactions: z.array(zAppointmentDetailOrderTransaction),
-    lineItems: z.array(zAppointmentDetailOrderItem)
-});
-
-export const zAppointmentDetailOrderLineItem = z.object({
-    orderId: z.string().nullable(),
-    appointmentId: z.string().nullable(),
-    externalId: z.string().nullable(),
-    originalUnitPrice: z.number(),
-    discountedUnitPrice: z.number(),
-    unitTaxAmount: z.number(),
-    quantity: z.number(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime().nullable(),
-    deletedAt: z.string().datetime().nullable(),
-    addOnSubtotal: z.number(),
-    addOnTotalTax: z.number(),
-    originalSubtotal: z.number(),
-    totalDiscount: z.number(),
-    discountedSubtotal: z.number(),
-    discountedTotal: z.number(),
-    totalTax: z.number(),
-    refundedQuantity: z.number(),
-    refundableQuantity: z.number(),
-    order: zAppointmentDetailOrder
-});
-
-export const zAppointmentDetailResponse = z.object({
-    id: z.string(),
-    name: z.string(),
-    productId: z.string(),
-    staffMemberId: z.string().nullable(),
-    locationId: z.string().nullable(),
-    storeId: z.string(),
-    customerId: z.string().nullable(),
-    from: z.string().datetime(),
-    to: z.string().datetime(),
-    displayAddress: z.string().nullable(),
-    addressId: z.string().nullish(),
-    addressLine1: z.string().nullish(),
-    addressLine2: z.string().nullish(),
-    city: z.string().nullish(),
-    state: z.string().nullish(),
-    postalCode: z.string().nullish(),
-    country: z.string().nullish(),
-    status: zAppointmentStatusType,
-    cancelReason: z.string().nullish(),
-    createdBy: zAppointmentCreatedByEnum,
-    reminderSentAt: z.string().datetime().nullable(),
-    numberOfAttendees: z.number().default(1),
-    customAttributes: z.record(z.string()).nullish(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime().nullable(),
-    deletedAt: z.string().datetime().nullable(),
-    deliveryAddress: zDeliveryAddress.nullish(),
-    externalOrderId: z.string().nullable(),
-    externalOrderName: z.string().nullable(),
-    pendingReason: zStorefrontAppointmentPendingReason.nullish(),
-    product: zAppointmentDetailProduct,
-    staffMember: zAppointmentDetailStaffMember.nullable(),
-    location: zAppointmentDetailLocation.nullable(),
-    customer: zAppointmentDetailCustomer,
-    addOns: z.array(zAppointmentDetailAddOn),
-    guests: z.array(zAppointmentDetailGuest),
-    feedbackQuestionAnswers: z.array(zAppointmentDetailFeedbackAnswer),
-    checkoutQuestionAnswers: z.array(zAppointmentDetailCheckoutAnswer),
-    orderLineItem: zAppointmentDetailOrderLineItem.nullable(),
-    order: zAppointmentDetailOrder.nullable()
 });
 
 export const zAppointmentProduct = z.object({
@@ -1986,44 +2024,6 @@ export const zAppointmentAddOn = z.object({
     quantity: z.number().default(1),
     createdAt: z.string().datetime(),
     addOn: zAppointmentAddOnItem
-});
-
-export const zAppointmentResponse = z.object({
-    id: z.string(),
-    name: z.string(),
-    productId: z.string(),
-    staffMemberId: z.string().nullable(),
-    locationId: z.string().nullable(),
-    storeId: z.string(),
-    customerId: z.string().nullable(),
-    from: z.string().datetime(),
-    to: z.string().datetime(),
-    displayAddress: z.string().nullable(),
-    addressId: z.string().nullish(),
-    addressLine1: z.string().nullish(),
-    addressLine2: z.string().nullish(),
-    city: z.string().nullish(),
-    state: z.string().nullish(),
-    postalCode: z.string().nullish(),
-    country: z.string().nullish(),
-    status: zAppointmentStatusType,
-    cancelReason: z.string().nullish(),
-    createdBy: zAppointmentCreatedByEnum,
-    reminderSentAt: z.string().datetime().nullable(),
-    numberOfAttendees: z.number().default(1),
-    customAttributes: z.record(z.string()).nullish(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime().nullable(),
-    deletedAt: z.string().datetime().nullable(),
-    deliveryAddress: zDeliveryAddress.nullish(),
-    externalOrderId: z.string().nullable(),
-    externalOrderName: z.string().nullable(),
-    pendingReason: zStorefrontAppointmentPendingReason.nullish(),
-    product: zAppointmentProduct,
-    staffMember: zAppointmentStaffMember.nullable(),
-    location: zAppointmentLocation.nullable(),
-    addOns: z.array(zAppointmentAddOn),
-    guests: z.array(zAppointmentGuest)
 });
 
 export const zFeedbackQuestionAnswers = z.object({
@@ -2213,7 +2213,8 @@ export const zOrderListCustomer = z.object({
     emailVerifiedAt: z.string().datetime().nullable(),
     deletedAt: z.string().datetime().nullable(),
     isEmailVerified: z.boolean(),
-    isPasswordSet: z.boolean()
+    isPasswordSet: z.boolean(),
+    defaultAddress: zNestedCustomerAddress.nullish()
 });
 
 export const zOrderListAppointmentProduct = z.object({
@@ -2325,42 +2326,6 @@ export const zOrderListAppointmentLocation = z.object({
     address: z.string().nullable()
 });
 
-export const zOrderListAppointment = z.object({
-    id: z.string(),
-    name: z.string(),
-    productId: z.string(),
-    staffMemberId: z.string().nullable(),
-    locationId: z.string().nullable(),
-    storeId: z.string(),
-    customerId: z.string().nullable(),
-    from: z.string().datetime(),
-    to: z.string().datetime(),
-    displayAddress: z.string().nullable(),
-    addressId: z.string().nullish(),
-    addressLine1: z.string().nullish(),
-    addressLine2: z.string().nullish(),
-    city: z.string().nullish(),
-    state: z.string().nullish(),
-    postalCode: z.string().nullish(),
-    country: z.string().nullish(),
-    status: zAppointmentStatusType,
-    cancelReason: z.string().nullish(),
-    createdBy: zAppointmentCreatedByEnum,
-    reminderSentAt: z.string().datetime().nullable(),
-    numberOfAttendees: z.number().default(1),
-    customAttributes: z.record(z.string()).nullish(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime().nullable(),
-    deletedAt: z.string().datetime().nullable(),
-    deliveryAddress: zDeliveryAddress.nullish(),
-    externalOrderId: z.string().nullable(),
-    externalOrderName: z.string().nullable(),
-    pendingReason: zStorefrontAppointmentPendingReason.nullish(),
-    product: zOrderListAppointmentProduct,
-    staffMember: zOrderListAppointmentStaffMember.nullable(),
-    location: zOrderListAppointmentLocation.nullable()
-});
-
 export const zOrderListAddOn = z.object({
     id: z.string(),
     externalId: z.string(),
@@ -2428,30 +2393,6 @@ export const zOrderListAddOnLineItem = z.object({
     addOn: zOrderListAddOn.nullable()
 });
 
-export const zOrderListLineItem = z.object({
-    orderId: z.string().nullable(),
-    appointmentId: z.string().nullable(),
-    externalId: z.string().nullable(),
-    originalUnitPrice: z.number(),
-    discountedUnitPrice: z.number(),
-    unitTaxAmount: z.number(),
-    quantity: z.number(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime().nullable(),
-    deletedAt: z.string().datetime().nullable(),
-    addOnSubtotal: z.number(),
-    addOnTotalTax: z.number(),
-    originalSubtotal: z.number(),
-    totalDiscount: z.number(),
-    discountedSubtotal: z.number(),
-    discountedTotal: z.number(),
-    totalTax: z.number(),
-    refundedQuantity: z.number(),
-    refundableQuantity: z.number(),
-    appointment: zOrderListAppointment,
-    addOnLineItems: z.array(zOrderListAddOnLineItem)
-});
-
 export const zOrderListTransaction = z.object({
     orderId: z.string().nullable(),
     externalId: z.string().nullable(),
@@ -2486,74 +2427,6 @@ export const zOrderListTransaction = z.object({
     isRefundable: z.boolean()
 });
 
-export const zOrderListItemResponse = z.object({
-    id: z.string(),
-    paymentCurrencyCode: z.string(),
-    taxesIncluded: z.boolean(),
-    externalId: z.string().nullable(),
-    externalName: z.string().nullable(),
-    name: z.string(),
-    customerId: z.string().nullable(),
-    customerFirstName: z.string().nullish(),
-    customerLastName: z.string().nullish(),
-    customerEmail: z.string().nullish(),
-    customerPhone: z.string().nullish(),
-    billingAddressId: z.string().nullish(),
-    deliveryAddressId: z.string().nullish(),
-    billingFirstName: z.string().nullish(),
-    billingLastName: z.string().nullish(),
-    billingCompanyName: z.string().nullish(),
-    billingTaxRegistrationId: z.string().nullish(),
-    billingAddressLine1: z.string().nullish(),
-    billingAddressLine2: z.string().nullish(),
-    billingCity: z.string().nullish(),
-    billingState: z.string().nullish(),
-    billingPostalCode: z.string().nullish(),
-    billingCountry: z.string().nullish(),
-    storeId: z.string().nullable(),
-    cartId: z.string().nullable(),
-    gclid: z.string().nullish(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime().nullable(),
-    paymentDueAt: z.string().datetime().nullish(),
-    approvalDueAt: z.string().datetime().nullish(),
-    cancelledAt: z.string().datetime().nullish(),
-    cancelReason: zOrderCancelReason.nullish(),
-    deletedAt: z.string().datetime().nullable(),
-    billingAddress: zCustomerAddress.nullish(),
-    deliveryAddress: zDeliveryAddress.nullish(),
-    subtotal: z.number(),
-    total: z.number(),
-    totalTax: z.number(),
-    dueToPay: z.number(),
-    paidTotal: z.number(),
-    refundedTotal: z.number(),
-    balance: z.number(),
-    dueToRefund: z.number(),
-    isFullyPaid: z.boolean(),
-    isFullyRefunded: z.boolean(),
-    paymentStatus: z.enum([
-        'unpaid',
-        'paid',
-        'partially-paid',
-        'voided'
-    ]),
-    refundStatus: z.enum([
-        'refund-owed',
-        'partially-refunded',
-        'fully-refunded',
-        'unrefunded'
-    ]),
-    fulfillmentStatus: z.enum([
-        'partially-fulfilled',
-        'fulfilled',
-        'unfulfilled'
-    ]),
-    customer: zOrderListCustomer,
-    lineItems: z.array(zOrderListLineItem),
-    transactions: z.array(zOrderListTransaction)
-});
-
 export const zOrderDetailCustomer = z.object({
     id: z.string(),
     externalId: z.string(),
@@ -2568,7 +2441,8 @@ export const zOrderDetailCustomer = z.object({
     emailVerifiedAt: z.string().datetime().nullable(),
     deletedAt: z.string().datetime().nullable(),
     isEmailVerified: z.boolean(),
-    isPasswordSet: z.boolean()
+    isPasswordSet: z.boolean(),
+    defaultAddress: zNestedCustomerAddress.nullish()
 });
 
 export const zOrderDetailAppointmentProduct = z.object({
@@ -2680,42 +2554,6 @@ export const zOrderDetailAppointmentLocation = z.object({
     address: z.string().nullable()
 });
 
-export const zOrderDetailAppointment = z.object({
-    id: z.string(),
-    name: z.string(),
-    productId: z.string(),
-    staffMemberId: z.string().nullable(),
-    locationId: z.string().nullable(),
-    storeId: z.string(),
-    customerId: z.string().nullable(),
-    from: z.string().datetime(),
-    to: z.string().datetime(),
-    displayAddress: z.string().nullable(),
-    addressId: z.string().nullish(),
-    addressLine1: z.string().nullish(),
-    addressLine2: z.string().nullish(),
-    city: z.string().nullish(),
-    state: z.string().nullish(),
-    postalCode: z.string().nullish(),
-    country: z.string().nullish(),
-    status: zAppointmentStatusType,
-    cancelReason: z.string().nullish(),
-    createdBy: zAppointmentCreatedByEnum,
-    reminderSentAt: z.string().datetime().nullable(),
-    numberOfAttendees: z.number().default(1),
-    customAttributes: z.record(z.string()).nullish(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime().nullable(),
-    deletedAt: z.string().datetime().nullable(),
-    deliveryAddress: zDeliveryAddress.nullish(),
-    externalOrderId: z.string().nullable(),
-    externalOrderName: z.string().nullable(),
-    pendingReason: zStorefrontAppointmentPendingReason.nullish(),
-    product: zOrderDetailAppointmentProduct,
-    staffMember: zOrderDetailAppointmentStaffMember.nullable(),
-    location: zOrderDetailAppointmentLocation.nullable()
-});
-
 export const zOrderDetailAddOn = z.object({
     id: z.string(),
     externalId: z.string(),
@@ -2802,31 +2640,6 @@ export const zOrderDetailLineItemRefundLineItem = z.object({
     quantity: z.number().gte(1),
     createdAt: z.string().datetime(),
     updatedAt: z.string().datetime().nullable()
-});
-
-export const zOrderDetailLineItem = z.object({
-    orderId: z.string().nullable(),
-    appointmentId: z.string().nullable(),
-    externalId: z.string().nullable(),
-    originalUnitPrice: z.number(),
-    discountedUnitPrice: z.number(),
-    unitTaxAmount: z.number(),
-    quantity: z.number(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime().nullable(),
-    deletedAt: z.string().datetime().nullable(),
-    addOnSubtotal: z.number(),
-    addOnTotalTax: z.number(),
-    originalSubtotal: z.number(),
-    totalDiscount: z.number(),
-    discountedSubtotal: z.number(),
-    discountedTotal: z.number(),
-    totalTax: z.number(),
-    refundedQuantity: z.number(),
-    refundableQuantity: z.number(),
-    appointment: zOrderDetailAppointment,
-    addOnLineItems: z.array(zOrderDetailAddOnLineItem),
-    refundLineItems: z.array(zOrderDetailLineItemRefundLineItem)
 });
 
 export const zOrderDetailParentTransaction = z.object({
@@ -3033,75 +2846,6 @@ export const zOrderDetailRefund = z.object({
     transactions: z.array(zOrderDetailRefundTransaction)
 });
 
-export const zOrderDetailResponse = z.object({
-    id: z.string(),
-    paymentCurrencyCode: z.string(),
-    taxesIncluded: z.boolean(),
-    externalId: z.string().nullable(),
-    externalName: z.string().nullable(),
-    name: z.string(),
-    customerId: z.string().nullable(),
-    customerFirstName: z.string().nullish(),
-    customerLastName: z.string().nullish(),
-    customerEmail: z.string().nullish(),
-    customerPhone: z.string().nullish(),
-    billingAddressId: z.string().nullish(),
-    deliveryAddressId: z.string().nullish(),
-    billingFirstName: z.string().nullish(),
-    billingLastName: z.string().nullish(),
-    billingCompanyName: z.string().nullish(),
-    billingTaxRegistrationId: z.string().nullish(),
-    billingAddressLine1: z.string().nullish(),
-    billingAddressLine2: z.string().nullish(),
-    billingCity: z.string().nullish(),
-    billingState: z.string().nullish(),
-    billingPostalCode: z.string().nullish(),
-    billingCountry: z.string().nullish(),
-    storeId: z.string().nullable(),
-    cartId: z.string().nullable(),
-    gclid: z.string().nullish(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime().nullable(),
-    paymentDueAt: z.string().datetime().nullish(),
-    approvalDueAt: z.string().datetime().nullish(),
-    cancelledAt: z.string().datetime().nullish(),
-    cancelReason: zOrderCancelReason.nullish(),
-    deletedAt: z.string().datetime().nullable(),
-    billingAddress: zCustomerAddress.nullish(),
-    deliveryAddress: zDeliveryAddress.nullish(),
-    subtotal: z.number(),
-    total: z.number(),
-    totalTax: z.number(),
-    dueToPay: z.number(),
-    paidTotal: z.number(),
-    refundedTotal: z.number(),
-    balance: z.number(),
-    dueToRefund: z.number(),
-    isFullyPaid: z.boolean(),
-    isFullyRefunded: z.boolean(),
-    paymentStatus: z.enum([
-        'unpaid',
-        'paid',
-        'partially-paid',
-        'voided'
-    ]),
-    refundStatus: z.enum([
-        'refund-owed',
-        'partially-refunded',
-        'fully-refunded',
-        'unrefunded'
-    ]),
-    fulfillmentStatus: z.enum([
-        'partially-fulfilled',
-        'fulfilled',
-        'unfulfilled'
-    ]),
-    customer: zOrderDetailCustomer,
-    lineItems: z.array(zOrderDetailLineItem),
-    transactions: z.array(zOrderDetailTransaction),
-    refunds: z.array(zOrderDetailRefund)
-});
-
 export const zCartCustomer = z.object({
     id: z.string(),
     externalId: z.string(),
@@ -3116,7 +2860,8 @@ export const zCartCustomer = z.object({
     emailVerifiedAt: z.string().datetime().nullable(),
     deletedAt: z.string().datetime().nullable(),
     isEmailVerified: z.boolean(),
-    isPasswordSet: z.boolean()
+    isPasswordSet: z.boolean(),
+    defaultAddress: zNestedCustomerAddress.nullish()
 });
 
 export const zSchedule = z.object({
@@ -3256,42 +3001,6 @@ export const zCartItemLocation = z.object({
     schedule: zSchedule.nullable()
 });
 
-export const zCartItemAppointment = z.object({
-    id: z.string(),
-    name: z.string(),
-    productId: z.string(),
-    staffMemberId: z.string().nullable(),
-    locationId: z.string().nullable(),
-    storeId: z.string(),
-    customerId: z.string().nullable(),
-    from: z.string().datetime(),
-    to: z.string().datetime(),
-    displayAddress: z.string().nullable(),
-    addressId: z.string().nullish(),
-    addressLine1: z.string().nullish(),
-    addressLine2: z.string().nullish(),
-    city: z.string().nullish(),
-    state: z.string().nullish(),
-    postalCode: z.string().nullish(),
-    country: z.string().nullish(),
-    status: zAppointmentStatusType,
-    cancelReason: z.string().nullish(),
-    createdBy: zAppointmentCreatedByEnum,
-    reminderSentAt: z.string().datetime().nullable(),
-    numberOfAttendees: z.number().default(1),
-    customAttributes: z.record(z.string()).nullish(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime().nullable(),
-    deletedAt: z.string().datetime().nullable(),
-    deliveryAddress: zDeliveryAddress.nullish(),
-    externalOrderId: z.string().nullable(),
-    externalOrderName: z.string().nullable(),
-    pendingReason: zStorefrontAppointmentPendingReason.nullish(),
-    product: zCartItemProduct,
-    staffMember: zCartItemStaffMember.nullable(),
-    location: zCartItemLocation.nullable()
-});
-
 export const zCartAddOnItemAddOn = z.object({
     id: z.string(),
     externalId: z.string(),
@@ -3357,29 +3066,6 @@ export const zCartAddOnItem = z.object({
     addOn: zCartAddOnItemAddOn
 });
 
-export const zCartItem = z.object({
-    id: z.string(),
-    cartId: z.string(),
-    appointmentId: z.string(),
-    originalUnitPrice: z.number(),
-    discountedUnitPrice: z.number(),
-    unitTaxAmount: z.number(),
-    quantity: z.number(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime().nullable(),
-    deletedAt: z.string().datetime().nullable(),
-    discounts: z.array(zCartItemAppliedDiscount),
-    originalSubtotal: z.number(),
-    totalDiscount: z.number(),
-    discountedSubtotal: z.number(),
-    totalTax: z.number(),
-    discountedTotal: z.number(),
-    addOnSubtotal: z.number(),
-    addOnTotalTax: z.number(),
-    appointment: zCartItemAppointment.nullable(),
-    addOnItems: z.array(zCartAddOnItem)
-});
-
 export const zCartPayment = z.object({
     id: z.string(),
     cartId: z.string(),
@@ -3401,52 +3087,6 @@ export const zCartPayment = z.object({
     clientSecret: z.string().nullable(),
     createdAt: z.string().datetime(),
     updatedAt: z.string().datetime().nullable()
-});
-
-export const zCartResponse = z.object({
-    id: z.string(),
-    storeId: z.string(),
-    customerId: z.string().nullable(),
-    customerFirstName: z.string().nullish(),
-    customerLastName: z.string().nullish(),
-    customerEmail: z.string().nullish(),
-    customerPhone: z.string().nullish(),
-    billingAddressId: z.string().nullish(),
-    deliveryAddressId: z.string().nullish(),
-    billingFirstName: z.string().nullish(),
-    billingLastName: z.string().nullish(),
-    billingCompanyName: z.string().nullish(),
-    billingTaxRegistrationId: z.string().nullish(),
-    billingAddressLine1: z.string().nullish(),
-    billingAddressLine2: z.string().nullish(),
-    billingCity: z.string().nullish(),
-    billingState: z.string().nullish(),
-    billingPostalCode: z.string().nullish(),
-    billingCountry: z.string().nullish(),
-    status: z.enum([
-        'active',
-        'converted',
-        'abandoned'
-    ]),
-    paymentCurrencyCode: z.string(),
-    taxesIncluded: z.boolean(),
-    expiresAt: z.string().datetime().nullable(),
-    extensionsCount: z.number(),
-    appliedDiscountCode: z.string().nullable(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime().nullable(),
-    billingAddress: zCustomerAddress.nullish(),
-    deliveryAddress: zDeliveryAddress.nullish(),
-    subtotal: z.number(),
-    totalTax: z.number(),
-    total: z.number(),
-    appliedDiscounts: z.array(zAppliedDiscount),
-    creditCovered: z.number().nullish(),
-    creditRemaining: z.number().nullish(),
-    creditValueType: z.string().nullish(),
-    customer: zCartCustomer.nullable(),
-    items: z.array(zCartItem),
-    payments: z.array(zCartPayment)
 });
 
 export const zCreateCartItem = z.object({
@@ -3484,7 +3124,8 @@ export const zCheckoutStartCartCustomer = z.object({
     emailVerifiedAt: z.string().datetime().nullable(),
     deletedAt: z.string().datetime().nullable(),
     isEmailVerified: z.boolean(),
-    isPasswordSet: z.boolean()
+    isPasswordSet: z.boolean(),
+    defaultAddress: zNestedCustomerAddress.nullish()
 });
 
 export const zCheckoutStartCartItemProduct = z.object({
@@ -3599,42 +3240,6 @@ export const zCheckoutStartCartItemLocation = z.object({
     schedule: zSchedule.nullish()
 });
 
-export const zCheckoutStartCartItemAppointment = z.object({
-    id: z.string(),
-    name: z.string(),
-    productId: z.string(),
-    staffMemberId: z.string().nullable(),
-    locationId: z.string().nullable(),
-    storeId: z.string(),
-    customerId: z.string().nullable(),
-    from: z.string().datetime(),
-    to: z.string().datetime(),
-    displayAddress: z.string().nullable(),
-    addressId: z.string().nullish(),
-    addressLine1: z.string().nullish(),
-    addressLine2: z.string().nullish(),
-    city: z.string().nullish(),
-    state: z.string().nullish(),
-    postalCode: z.string().nullish(),
-    country: z.string().nullish(),
-    status: zAppointmentStatusType,
-    cancelReason: z.string().nullish(),
-    createdBy: zAppointmentCreatedByEnum,
-    reminderSentAt: z.string().datetime().nullable(),
-    numberOfAttendees: z.number().default(1),
-    customAttributes: z.record(z.string()).nullish(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime().nullable(),
-    deletedAt: z.string().datetime().nullable(),
-    deliveryAddress: zDeliveryAddress.nullish(),
-    externalOrderId: z.string().nullable(),
-    externalOrderName: z.string().nullable(),
-    pendingReason: zStorefrontAppointmentPendingReason.nullish(),
-    product: zCheckoutStartCartItemProduct.optional(),
-    staffMember: zCheckoutStartCartItemStaffMember.nullish(),
-    location: zCheckoutStartCartItemLocation.nullish()
-});
-
 export const zCheckoutStartCartAddOnItemAddOn = z.object({
     id: z.string(),
     externalId: z.string(),
@@ -3700,29 +3305,6 @@ export const zCheckoutStartCartAddOnItem = z.object({
     addOn: zCheckoutStartCartAddOnItemAddOn.nullish()
 });
 
-export const zCheckoutStartCartItem = z.object({
-    id: z.string(),
-    cartId: z.string(),
-    appointmentId: z.string(),
-    originalUnitPrice: z.number(),
-    discountedUnitPrice: z.number(),
-    unitTaxAmount: z.number(),
-    quantity: z.number(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime().nullable(),
-    deletedAt: z.string().datetime().nullable(),
-    discounts: z.array(zCartItemAppliedDiscount),
-    originalSubtotal: z.number(),
-    totalDiscount: z.number(),
-    discountedSubtotal: z.number(),
-    totalTax: z.number(),
-    discountedTotal: z.number(),
-    addOnSubtotal: z.number(),
-    addOnTotalTax: z.number(),
-    appointment: zCheckoutStartCartItemAppointment.nullish(),
-    addOnItems: z.array(zCheckoutStartCartAddOnItem).optional()
-});
-
 export const zCheckoutStartCartPayment = z.object({
     id: z.string(),
     cartId: z.string(),
@@ -3744,65 +3326,6 @@ export const zCheckoutStartCartPayment = z.object({
     clientSecret: z.string().nullable(),
     createdAt: z.string().datetime(),
     updatedAt: z.string().datetime().nullable()
-});
-
-export const zCheckoutStartCart = z.object({
-    id: z.string(),
-    storeId: z.string(),
-    customerId: z.string().nullable(),
-    customerFirstName: z.string().nullish(),
-    customerLastName: z.string().nullish(),
-    customerEmail: z.string().nullish(),
-    customerPhone: z.string().nullish(),
-    billingAddressId: z.string().nullish(),
-    deliveryAddressId: z.string().nullish(),
-    billingFirstName: z.string().nullish(),
-    billingLastName: z.string().nullish(),
-    billingCompanyName: z.string().nullish(),
-    billingTaxRegistrationId: z.string().nullish(),
-    billingAddressLine1: z.string().nullish(),
-    billingAddressLine2: z.string().nullish(),
-    billingCity: z.string().nullish(),
-    billingState: z.string().nullish(),
-    billingPostalCode: z.string().nullish(),
-    billingCountry: z.string().nullish(),
-    status: z.enum([
-        'active',
-        'converted',
-        'abandoned'
-    ]),
-    paymentCurrencyCode: z.string(),
-    taxesIncluded: z.boolean(),
-    expiresAt: z.string().datetime().nullable(),
-    extensionsCount: z.number(),
-    appliedDiscountCode: z.string().nullable(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime().nullable(),
-    billingAddress: zCustomerAddress.nullish(),
-    deliveryAddress: zDeliveryAddress.nullish(),
-    subtotal: z.number(),
-    totalTax: z.number(),
-    total: z.number(),
-    appliedDiscounts: z.array(zAppliedDiscount),
-    creditCovered: z.number().nullish(),
-    creditRemaining: z.number().nullish(),
-    creditValueType: z.string().nullish(),
-    customer: zCheckoutStartCartCustomer.nullish(),
-    items: z.array(zCheckoutStartCartItem).optional(),
-    payments: z.array(zCheckoutStartCartPayment).optional()
-});
-
-export const zCheckoutStartResponse = z.object({
-    provider: zPaymentProviderName,
-    clientSecret: z.string().nullish(),
-    redirectUrl: z.string().nullish(),
-    stripeAccountId: z.string().nullish(),
-    publishableKey: z.string().nullish(),
-    paymentId: z.string(),
-    cart: zCheckoutStartCart,
-    invalidItemIds: z.array(z.string()),
-    revivedItemIds: z.array(z.string()),
-    discountCodeCleared: z.boolean().nullish()
 });
 
 export const zCheckoutErrorResponse = z.object({
@@ -3841,7 +3364,8 @@ export const zCheckoutOrderCustomer = z.object({
     emailVerifiedAt: z.string().datetime().nullable(),
     deletedAt: z.string().datetime().nullable(),
     isEmailVerified: z.boolean(),
-    isPasswordSet: z.boolean()
+    isPasswordSet: z.boolean(),
+    defaultAddress: zNestedCustomerAddress.nullish()
 });
 
 export const zCheckoutOrderAppointmentProduct = z.object({
@@ -4006,43 +3530,6 @@ export const zCheckoutOrderAppointmentAddOn = z.object({
     addOn: zCheckoutOrderAppointmentAddOnItem.optional()
 });
 
-export const zCheckoutOrderAppointment = z.object({
-    id: z.string(),
-    name: z.string(),
-    productId: z.string(),
-    staffMemberId: z.string().nullable(),
-    locationId: z.string().nullable(),
-    storeId: z.string(),
-    customerId: z.string().nullable(),
-    from: z.string().datetime(),
-    to: z.string().datetime(),
-    displayAddress: z.string().nullable(),
-    addressId: z.string().nullish(),
-    addressLine1: z.string().nullish(),
-    addressLine2: z.string().nullish(),
-    city: z.string().nullish(),
-    state: z.string().nullish(),
-    postalCode: z.string().nullish(),
-    country: z.string().nullish(),
-    status: zAppointmentStatusType,
-    cancelReason: z.string().nullish(),
-    createdBy: zAppointmentCreatedByEnum,
-    reminderSentAt: z.string().datetime().nullable(),
-    numberOfAttendees: z.number().default(1),
-    customAttributes: z.record(z.string()).nullish(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime().nullable(),
-    deletedAt: z.string().datetime().nullable(),
-    deliveryAddress: zDeliveryAddress.nullish(),
-    externalOrderId: z.string().nullable(),
-    externalOrderName: z.string().nullable(),
-    pendingReason: zStorefrontAppointmentPendingReason.nullish(),
-    product: zCheckoutOrderAppointmentProduct.optional(),
-    staffMember: zCheckoutOrderAppointmentStaffMember.nullish(),
-    location: zCheckoutOrderAppointmentLocation.nullish(),
-    addOns: z.array(zCheckoutOrderAppointmentAddOn).optional()
-});
-
 export const zCheckoutOrderAddOn = z.object({
     id: z.string(),
     externalId: z.string(),
@@ -4129,31 +3616,6 @@ export const zCheckoutOrderLineItemRefundLineItem = z.object({
     quantity: z.number().gte(1),
     createdAt: z.string().datetime(),
     updatedAt: z.string().datetime().nullable()
-});
-
-export const zCheckoutOrderLineItem = z.object({
-    orderId: z.string().nullable(),
-    appointmentId: z.string().nullable(),
-    externalId: z.string().nullable(),
-    originalUnitPrice: z.number(),
-    discountedUnitPrice: z.number(),
-    unitTaxAmount: z.number(),
-    quantity: z.number(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime().nullable(),
-    deletedAt: z.string().datetime().nullable(),
-    addOnSubtotal: z.number(),
-    addOnTotalTax: z.number(),
-    originalSubtotal: z.number(),
-    totalDiscount: z.number(),
-    discountedSubtotal: z.number(),
-    discountedTotal: z.number(),
-    totalTax: z.number(),
-    refundedQuantity: z.number(),
-    refundableQuantity: z.number(),
-    appointment: zCheckoutOrderAppointment.optional(),
-    addOnLineItems: z.array(zCheckoutOrderAddOnLineItem).optional(),
-    refundLineItems: z.array(zCheckoutOrderLineItemRefundLineItem).optional()
 });
 
 export const zCheckoutOrderParentTransaction = z.object({
@@ -4305,74 +3767,6 @@ export const zCheckoutOrderTransaction = z.object({
     refund: zCheckoutOrderTransactionRefund.nullish()
 });
 
-export const zCheckoutOrder = z.object({
-    id: z.string(),
-    paymentCurrencyCode: z.string(),
-    taxesIncluded: z.boolean(),
-    externalId: z.string().nullable(),
-    externalName: z.string().nullable(),
-    name: z.string(),
-    customerId: z.string().nullable(),
-    customerFirstName: z.string().nullish(),
-    customerLastName: z.string().nullish(),
-    customerEmail: z.string().nullish(),
-    customerPhone: z.string().nullish(),
-    billingAddressId: z.string().nullish(),
-    deliveryAddressId: z.string().nullish(),
-    billingFirstName: z.string().nullish(),
-    billingLastName: z.string().nullish(),
-    billingCompanyName: z.string().nullish(),
-    billingTaxRegistrationId: z.string().nullish(),
-    billingAddressLine1: z.string().nullish(),
-    billingAddressLine2: z.string().nullish(),
-    billingCity: z.string().nullish(),
-    billingState: z.string().nullish(),
-    billingPostalCode: z.string().nullish(),
-    billingCountry: z.string().nullish(),
-    storeId: z.string().nullable(),
-    cartId: z.string().nullable(),
-    gclid: z.string().nullish(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime().nullable(),
-    paymentDueAt: z.string().datetime().nullish(),
-    approvalDueAt: z.string().datetime().nullish(),
-    cancelledAt: z.string().datetime().nullish(),
-    cancelReason: zOrderCancelReason.nullish(),
-    deletedAt: z.string().datetime().nullable(),
-    billingAddress: zCustomerAddress.nullish(),
-    deliveryAddress: zDeliveryAddress.nullish(),
-    subtotal: z.number(),
-    total: z.number(),
-    totalTax: z.number(),
-    dueToPay: z.number(),
-    paidTotal: z.number(),
-    refundedTotal: z.number(),
-    balance: z.number(),
-    dueToRefund: z.number(),
-    isFullyPaid: z.boolean(),
-    isFullyRefunded: z.boolean(),
-    paymentStatus: z.enum([
-        'unpaid',
-        'paid',
-        'partially-paid',
-        'voided'
-    ]),
-    refundStatus: z.enum([
-        'refund-owed',
-        'partially-refunded',
-        'fully-refunded',
-        'unrefunded'
-    ]),
-    fulfillmentStatus: z.enum([
-        'partially-fulfilled',
-        'fulfilled',
-        'unfulfilled'
-    ]),
-    customer: zCheckoutOrderCustomer.nullish(),
-    lineItems: z.array(zCheckoutOrderLineItem).optional(),
-    transactions: z.array(zCheckoutOrderTransaction).optional()
-});
-
 export const zPaymentInstructionsBankDetails = z.object({
     accountName: z.string().nullish(),
     bankName: z.string().nullish(),
@@ -4385,13 +3779,6 @@ export const zPaymentInstructions = z.object({
     hostedInvoiceUrl: z.string().nullish(),
     dueAt: z.string().nullish(),
     bankDetails: zPaymentInstructionsBankDetails.nullish()
-});
-
-export const zCheckoutResponse = z.object({
-    order: zCheckoutOrder,
-    auth: zCheckoutAuthTokens.optional(),
-    customer: zCheckoutCustomerInfo.optional(),
-    paymentInstructions: zPaymentInstructions.optional()
 });
 
 export const zCartCheckoutQuestionTranslation = z.object({
@@ -7565,43 +6952,254 @@ export const zImageResponse = z.object({
     storeId: z.string().nullable()
 });
 
-export const zSelfServiceProfileResponseWritable = z.object({
-    id: z.string(),
-    externalId: z.string(),
-    firstName: z.string().nullable(),
-    lastName: z.string().nullable(),
-    email: z.string().nullable(),
-    phone: z.string().nullable(),
-    storeId: z.string(),
-    language: zLanguageCode,
-    refreshToken: z.string().nullable(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime().nullable(),
-    emailVerifiedAt: z.string().datetime().nullable(),
-    deletedAt: z.string().datetime().nullable(),
-    isEmailVerified: z.boolean(),
-    isPasswordSet: z.boolean()
+export const zNestedAppointment: z.AnyZodObject = z.object({
+    id: z.string().optional(),
+    name: z.string().optional(),
+    productId: z.string().optional(),
+    staffMemberId: z.string().nullish(),
+    locationId: z.string().nullish(),
+    storeId: z.string().optional(),
+    customerId: z.string().nullish(),
+    from: z.string().datetime().optional(),
+    to: z.string().datetime().optional(),
+    addressId: z.string().nullish(),
+    status: zAppointmentStatusType.optional(),
+    pendingReason: zStorefrontAppointmentPendingReason.nullish(),
+    cancelReason: z.string().nullish(),
+    createdBy: zAppointmentCreatedByEnum.optional(),
+    reminderSentAt: z.string().datetime().nullish(),
+    numberOfAttendees: z.number().optional().default(1),
+    customAttributes: z.record(z.string()).nullish(),
+    createdAt: z.string().datetime().optional(),
+    updatedAt: z.string().datetime().nullish(),
+    deletedAt: z.string().datetime().nullish(),
+    product: zNestedProduct.nullish(),
+    customer: zNestedCustomer.nullish(),
+    staffMember: zNestedStaffMember.nullish(),
+    location: zNestedLocation.nullish(),
+    deliveryAddress: zNestedDeliveryAddress.nullish(),
+    integratedCalendarAppointments: z.array(zNestedIntegratedCalendarAppointment).optional(),
+    integratedAppointmentLocation: zNestedIntegratedAppointmentLocation.nullish(),
+    orderLineItem: z.lazy(() => zNestedOrderLineItem).nullish(),
+    addOns: z.array(zNestedAppointmentAddOn).optional(),
+    guests: z.array(zNestedAppointmentGuest).optional(),
+    displayAddress: z.string().nullish(),
+    addressLine1: z.string().nullish(),
+    addressLine2: z.string().nullish(),
+    city: z.string().nullish(),
+    state: z.string().nullish(),
+    postalCode: z.string().nullish(),
+    country: z.string().nullish(),
+    order: z.lazy(() => zNestedOrder).nullish(),
+    externalOrderId: z.string().nullish(),
+    externalOrderName: z.string().nullish()
 });
 
-export const zAppointmentCreatedCustomerWritable = z.object({
-    id: z.string(),
-    externalId: z.string(),
-    firstName: z.string().nullable(),
-    lastName: z.string().nullable(),
-    email: z.string().nullable(),
-    phone: z.string().nullable(),
-    storeId: z.string(),
-    language: zLanguageCode,
-    refreshToken: z.string().nullable(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime().nullable(),
-    emailVerifiedAt: z.string().datetime().nullable(),
-    deletedAt: z.string().datetime().nullable(),
-    isEmailVerified: z.boolean(),
-    isPasswordSet: z.boolean()
+export const zNestedOrderTransaction: z.AnyZodObject = z.object({
+    id: z.string().optional(),
+    orderId: z.string().nullish(),
+    externalId: z.string().nullish(),
+    parentId: z.string().nullish(),
+    refundId: z.string().nullish(),
+    type: z.enum([
+        'authorization',
+        'capture',
+        'void',
+        'sale',
+        'refund'
+    ]).optional(),
+    amount: z.number().optional(),
+    currencyCode: z.string().optional(),
+    gateway: z.enum([
+        'shopify',
+        'cash',
+        'bank_transfer',
+        'stripe'
+    ]).optional(),
+    provider: zPaymentProviderName.nullish(),
+    status: z.enum([
+        'pending',
+        'success',
+        'failed'
+    ]).optional(),
+    createdAt: z.string().datetime().optional(),
+    updatedAt: z.string().datetime().nullish(),
+    deletedAt: z.string().datetime().nullish(),
+    parentTransaction: z.lazy(() => zNestedOrderTransaction).nullish(),
+    childTransactions: z.array(z.lazy(() => zNestedOrderTransaction)).optional(),
+    order: z.lazy(() => zNestedOrder).nullish(),
+    refund: z.lazy(() => zNestedOrderRefund).nullish(),
+    refundableAmount: z.number().optional(),
+    refundedAmount: z.number().optional(),
+    isRefundable: z.boolean().optional()
 });
 
-export const zAppointmentCreatedResponseWritable = z.object({
+export const zNestedOrderAddOnLineItem: z.AnyZodObject = z.object({
+    id: z.string().optional(),
+    orderId: z.string().optional(),
+    lineItemId: z.string().optional(),
+    addOnId: z.string().optional(),
+    externalId: z.string().nullish(),
+    originalUnitPrice: z.number().optional(),
+    discountedUnitPrice: z.number().optional(),
+    unitTaxAmount: z.number().optional(),
+    quantity: z.number().optional(),
+    createdAt: z.string().datetime().optional(),
+    updatedAt: z.string().datetime().nullish(),
+    deletedAt: z.string().datetime().nullish(),
+    order: z.lazy(() => zNestedOrder).nullish(),
+    lineItem: z.lazy(() => zNestedOrderLineItem).nullish(),
+    addOn: zNestedAddOn.nullish(),
+    refundLineItems: z.array(z.lazy(() => zNestedOrderRefundAddOnLineItem)).optional(),
+    originalSubtotal: z.number().optional(),
+    totalDiscount: z.number().optional(),
+    discountedSubtotal: z.number().optional(),
+    discountedTotal: z.number().optional(),
+    totalTax: z.number().optional(),
+    refundedQuantity: z.number().optional(),
+    refundableQuantity: z.number().optional()
+});
+
+export const zNestedOrderRefundAddOnLineItem: z.AnyZodObject = z.object({
+    id: z.string().optional(),
+    refundId: z.string().optional(),
+    externalId: z.string().nullish(),
+    addOnLineItemId: z.string().optional(),
+    quantity: z.number().gte(1).optional(),
+    createdAt: z.string().datetime().optional(),
+    updatedAt: z.string().datetime().nullish(),
+    refund: z.lazy(() => zNestedOrderRefund).nullish(),
+    addOnLineItem: zNestedOrderAddOnLineItem.nullish()
+});
+
+export const zNestedOrderRefund: z.AnyZodObject = z.object({
+    id: z.string().optional(),
+    orderId: z.string().optional(),
+    externalId: z.string().nullish(),
+    createdAt: z.string().datetime().optional(),
+    updatedAt: z.string().datetime().nullish(),
+    order: z.lazy(() => zNestedOrder).nullish(),
+    transactions: z.array(zNestedOrderTransaction).optional(),
+    lineItems: z.array(z.lazy(() => zNestedOrderRefundLineItem)).optional(),
+    addOnLineItems: z.array(zNestedOrderRefundAddOnLineItem).optional(),
+    total: z.number().optional()
+});
+
+export const zNestedOrderRefundLineItem: z.AnyZodObject = z.object({
+    id: z.string().optional(),
+    refundId: z.string().optional(),
+    externalId: z.string().nullish(),
+    lineItemId: z.string().optional(),
+    quantity: z.number().gte(1).optional(),
+    createdAt: z.string().datetime().optional(),
+    updatedAt: z.string().datetime().nullish(),
+    refund: zNestedOrderRefund.nullish(),
+    lineItem: z.lazy(() => zNestedOrderLineItem).nullish()
+});
+
+export const zNestedOrderLineItem: z.AnyZodObject = z.object({
+    id: z.string().optional(),
+    orderId: z.string().nullish(),
+    appointmentId: z.string().nullish(),
+    externalId: z.string().nullish(),
+    originalUnitPrice: z.number().optional(),
+    discountedUnitPrice: z.number().optional(),
+    unitTaxAmount: z.number().optional(),
+    quantity: z.number().nullish(),
+    createdAt: z.string().datetime().optional(),
+    updatedAt: z.string().datetime().nullish(),
+    deletedAt: z.string().datetime().nullish(),
+    order: z.lazy(() => zNestedOrder).nullish(),
+    appointment: zNestedAppointment.nullish(),
+    refundLineItems: z.array(zNestedOrderRefundLineItem).optional(),
+    addOnLineItems: z.array(zNestedOrderAddOnLineItem).optional(),
+    addOnSubtotal: z.number().optional(),
+    addOnTotalTax: z.number().optional(),
+    originalSubtotal: z.number().optional(),
+    totalDiscount: z.number().optional(),
+    discountedSubtotal: z.number().optional(),
+    discountedTotal: z.number().optional(),
+    totalTax: z.number().optional(),
+    refundedQuantity: z.number().optional(),
+    refundableQuantity: z.number().optional()
+});
+
+export const zNestedOrder = z.object({
+    id: z.string().optional(),
+    paymentCurrencyCode: z.string().optional(),
+    taxesIncluded: z.boolean().optional(),
+    externalId: z.string().nullish(),
+    externalName: z.string().nullish(),
+    name: z.string().optional(),
+    customerId: z.string().nullish(),
+    customerFirstName: z.string().nullish(),
+    customerLastName: z.string().nullish(),
+    customerEmail: z.string().nullish(),
+    customerPhone: z.string().nullish(),
+    billingAddressId: z.string().nullish(),
+    deliveryAddressId: z.string().nullish(),
+    storeId: z.string().nullish(),
+    cartId: z.string().nullish(),
+    gclid: z.string().nullish(),
+    createdAt: z.string().datetime().optional(),
+    updatedAt: z.string().datetime().nullish(),
+    paymentDueAt: z.string().datetime().nullish(),
+    approvalDueAt: z.string().datetime().nullish(),
+    cancelledAt: z.string().datetime().nullish(),
+    cancelReason: zOrderCancelReason.nullish(),
+    deletedAt: z.string().datetime().nullish(),
+    customer: zNestedCustomer.nullish(),
+    billingAddress: zNestedCustomerAddress.nullish(),
+    deliveryAddress: zNestedDeliveryAddress.nullish(),
+    lineItems: z.array(zNestedOrderLineItem).optional(),
+    transactions: z.array(zNestedOrderTransaction).optional(),
+    refunds: z.array(zNestedOrderRefund).optional(),
+    billingFirstName: z.string().nullish(),
+    billingLastName: z.string().nullish(),
+    billingCompanyName: z.string().nullish(),
+    billingTaxRegistrationId: z.string().nullish(),
+    billingAddressLine1: z.string().nullish(),
+    billingAddressLine2: z.string().nullish(),
+    billingCity: z.string().nullish(),
+    billingState: z.string().nullish(),
+    billingPostalCode: z.string().nullish(),
+    billingCountry: z.string().nullish(),
+    appointments: z.array(zNestedAppointment).optional(),
+    refundableTransactions: z.array(zNestedOrderTransaction).optional(),
+    subtotal: z.number().optional(),
+    total: z.number().optional(),
+    totalTax: z.number().optional(),
+    dueToPay: z.number().optional(),
+    paidTotal: z.number().optional(),
+    refundedTotal: z.number().optional(),
+    balance: z.number().optional(),
+    dueToRefund: z.number().optional(),
+    isFullyPaid: z.boolean().optional(),
+    isFullyRefunded: z.boolean().optional(),
+    paymentStatus: z.enum([
+        'unpaid',
+        'paid',
+        'partially-paid',
+        'voided'
+    ]).optional(),
+    refundStatus: z.enum([
+        'refund-owed',
+        'partially-refunded',
+        'fully-refunded',
+        'unrefunded'
+    ]).optional(),
+    fulfillmentStatus: z.enum([
+        'partially-fulfilled',
+        'fulfilled',
+        'unfulfilled'
+    ]).optional(),
+    services: z.array(zNestedProduct).optional(),
+    staffMembers: z.array(zNestedStaffMember).optional(),
+    locations: z.array(zNestedLocation).optional(),
+    appliedDiscounts: z.array(zNestedAppliedDiscount).optional()
+});
+
+export const zAppointmentCreatedResponse = z.object({
     id: z.string(),
     name: z.string(),
     productId: z.string(),
@@ -7637,28 +7235,11 @@ export const zAppointmentCreatedResponseWritable = z.object({
     location: zAppointmentCreatedLocation.nullable(),
     addOns: z.array(zAppointmentCreatedAddOn),
     guests: z.array(zAppointmentCreatedGuest),
-    customer: zAppointmentCreatedCustomerWritable.optional()
+    customer: zAppointmentCreatedCustomer.optional(),
+    order: zNestedOrder.nullish()
 });
 
-export const zAppointmentListItemCustomerWritable = z.object({
-    id: z.string(),
-    externalId: z.string(),
-    firstName: z.string().nullable(),
-    lastName: z.string().nullable(),
-    email: z.string().nullable(),
-    phone: z.string().nullable(),
-    storeId: z.string(),
-    language: zLanguageCode,
-    refreshToken: z.string().nullable(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime().nullable(),
-    emailVerifiedAt: z.string().datetime().nullable(),
-    deletedAt: z.string().datetime().nullable(),
-    isEmailVerified: z.boolean(),
-    isPasswordSet: z.boolean()
-});
-
-export const zAppointmentListItemResponseWritable = z.object({
+export const zAppointmentListItemResponse = z.object({
     id: z.string(),
     name: z.string(),
     productId: z.string(),
@@ -7692,30 +7273,170 @@ export const zAppointmentListItemResponseWritable = z.object({
     product: zAppointmentListItemProduct,
     staffMember: zAppointmentListItemStaffMember.nullable(),
     location: zAppointmentListItemLocation.nullable(),
-    customer: zAppointmentListItemCustomerWritable,
+    customer: zAppointmentListItemCustomer,
     orderLineItem: zAppointmentListItemOrderLineItem.nullable(),
-    addOns: z.array(zAppointmentListItemAddOn)
+    addOns: z.array(zAppointmentListItemAddOn),
+    order: zNestedOrder.nullish()
 });
 
-export const zAppointmentDetailCustomerWritable = z.object({
+export const zAppointmentDetailOrderItemAppointment = z.object({
     id: z.string(),
-    externalId: z.string(),
-    firstName: z.string().nullable(),
-    lastName: z.string().nullable(),
-    email: z.string().nullable(),
-    phone: z.string().nullable(),
+    name: z.string(),
+    productId: z.string(),
+    staffMemberId: z.string().nullable(),
+    locationId: z.string().nullable(),
     storeId: z.string(),
-    language: zLanguageCode,
-    refreshToken: z.string().nullable(),
+    customerId: z.string().nullable(),
+    from: z.string().datetime(),
+    to: z.string().datetime(),
+    displayAddress: z.string().nullable(),
+    addressId: z.string().nullish(),
+    addressLine1: z.string().nullish(),
+    addressLine2: z.string().nullish(),
+    city: z.string().nullish(),
+    state: z.string().nullish(),
+    postalCode: z.string().nullish(),
+    country: z.string().nullish(),
+    status: zAppointmentStatusType,
+    cancelReason: z.string().nullish(),
+    createdBy: zAppointmentCreatedByEnum,
+    reminderSentAt: z.string().datetime().nullable(),
+    numberOfAttendees: z.number().default(1),
+    customAttributes: z.record(z.string()).nullish(),
     createdAt: z.string().datetime(),
     updatedAt: z.string().datetime().nullable(),
-    emailVerifiedAt: z.string().datetime().nullable(),
     deletedAt: z.string().datetime().nullable(),
-    isEmailVerified: z.boolean(),
-    isPasswordSet: z.boolean()
+    deliveryAddress: zDeliveryAddress.nullish(),
+    externalOrderId: z.string().nullable(),
+    externalOrderName: z.string().nullable(),
+    pendingReason: zStorefrontAppointmentPendingReason.nullish(),
+    product: zAppointmentDetailOrderItemProduct,
+    staffMember: zAppointmentDetailOrderItemStaffMember.nullable(),
+    location: zAppointmentDetailOrderItemLocation.nullable(),
+    order: zNestedOrder.nullish()
 });
 
-export const zAppointmentDetailResponseWritable = z.object({
+export const zAppointmentDetailOrderItem = z.object({
+    orderId: z.string().nullable(),
+    appointmentId: z.string().nullable(),
+    externalId: z.string().nullable(),
+    originalUnitPrice: z.number(),
+    discountedUnitPrice: z.number(),
+    unitTaxAmount: z.number(),
+    quantity: z.number(),
+    createdAt: z.string().datetime(),
+    updatedAt: z.string().datetime().nullable(),
+    deletedAt: z.string().datetime().nullable(),
+    addOnSubtotal: z.number(),
+    addOnTotalTax: z.number(),
+    originalSubtotal: z.number(),
+    totalDiscount: z.number(),
+    discountedSubtotal: z.number(),
+    discountedTotal: z.number(),
+    totalTax: z.number(),
+    refundedQuantity: z.number(),
+    refundableQuantity: z.number(),
+    appointment: zAppointmentDetailOrderItemAppointment,
+    addOnLineItems: z.array(zAppointmentDetailOrderItemAddOn)
+});
+
+export const zAppointmentDetailOrder = z.object({
+    id: z.string(),
+    paymentCurrencyCode: z.string(),
+    taxesIncluded: z.boolean(),
+    externalId: z.string().nullable(),
+    externalName: z.string().nullable(),
+    name: z.string(),
+    customerId: z.string().nullable(),
+    customerFirstName: z.string().nullish(),
+    customerLastName: z.string().nullish(),
+    customerEmail: z.string().nullish(),
+    customerPhone: z.string().nullish(),
+    billingAddressId: z.string().nullish(),
+    deliveryAddressId: z.string().nullish(),
+    billingFirstName: z.string().nullish(),
+    billingLastName: z.string().nullish(),
+    billingCompanyName: z.string().nullish(),
+    billingTaxRegistrationId: z.string().nullish(),
+    billingAddressLine1: z.string().nullish(),
+    billingAddressLine2: z.string().nullish(),
+    billingCity: z.string().nullish(),
+    billingState: z.string().nullish(),
+    billingPostalCode: z.string().nullish(),
+    billingCountry: z.string().nullish(),
+    storeId: z.string().nullable(),
+    cartId: z.string().nullable(),
+    gclid: z.string().nullish(),
+    createdAt: z.string().datetime(),
+    updatedAt: z.string().datetime().nullable(),
+    paymentDueAt: z.string().datetime().nullish(),
+    approvalDueAt: z.string().datetime().nullish(),
+    cancelledAt: z.string().datetime().nullish(),
+    cancelReason: zOrderCancelReason.nullish(),
+    deletedAt: z.string().datetime().nullable(),
+    billingAddress: zCustomerAddress.nullish(),
+    deliveryAddress: zDeliveryAddress.nullish(),
+    subtotal: z.number(),
+    total: z.number(),
+    totalTax: z.number(),
+    dueToPay: z.number(),
+    paidTotal: z.number(),
+    refundedTotal: z.number(),
+    balance: z.number(),
+    dueToRefund: z.number(),
+    isFullyPaid: z.boolean(),
+    isFullyRefunded: z.boolean(),
+    paymentStatus: z.enum([
+        'unpaid',
+        'paid',
+        'partially-paid',
+        'voided'
+    ]),
+    refundStatus: z.enum([
+        'refund-owed',
+        'partially-refunded',
+        'fully-refunded',
+        'unrefunded'
+    ]),
+    fulfillmentStatus: z.enum([
+        'partially-fulfilled',
+        'fulfilled',
+        'unfulfilled'
+    ]),
+    transactions: z.array(zAppointmentDetailOrderTransaction),
+    lineItems: z.array(zAppointmentDetailOrderItem),
+    appointments: z.array(zNestedAppointment).optional(),
+    refundableTransactions: z.array(zNestedOrderTransaction).optional(),
+    services: z.array(zNestedProduct).optional(),
+    staffMembers: z.array(zNestedStaffMember).optional(),
+    locations: z.array(zNestedLocation).optional(),
+    appliedDiscounts: z.array(zNestedAppliedDiscount).optional()
+});
+
+export const zAppointmentDetailOrderLineItem = z.object({
+    orderId: z.string().nullable(),
+    appointmentId: z.string().nullable(),
+    externalId: z.string().nullable(),
+    originalUnitPrice: z.number(),
+    discountedUnitPrice: z.number(),
+    unitTaxAmount: z.number(),
+    quantity: z.number(),
+    createdAt: z.string().datetime(),
+    updatedAt: z.string().datetime().nullable(),
+    deletedAt: z.string().datetime().nullable(),
+    addOnSubtotal: z.number(),
+    addOnTotalTax: z.number(),
+    originalSubtotal: z.number(),
+    totalDiscount: z.number(),
+    discountedSubtotal: z.number(),
+    discountedTotal: z.number(),
+    totalTax: z.number(),
+    refundedQuantity: z.number(),
+    refundableQuantity: z.number(),
+    order: zAppointmentDetailOrder
+});
+
+export const zAppointmentDetailResponse = z.object({
     id: z.string(),
     name: z.string(),
     productId: z.string(),
@@ -7749,34 +7470,118 @@ export const zAppointmentDetailResponseWritable = z.object({
     product: zAppointmentDetailProduct,
     staffMember: zAppointmentDetailStaffMember.nullable(),
     location: zAppointmentDetailLocation.nullable(),
-    customer: zAppointmentDetailCustomerWritable,
+    customer: zAppointmentDetailCustomer,
     addOns: z.array(zAppointmentDetailAddOn),
     guests: z.array(zAppointmentDetailGuest),
     feedbackQuestionAnswers: z.array(zAppointmentDetailFeedbackAnswer),
     checkoutQuestionAnswers: z.array(zAppointmentDetailCheckoutAnswer),
     orderLineItem: zAppointmentDetailOrderLineItem.nullable(),
-    order: zAppointmentDetailOrder.nullable()
+    order: zAppointmentDetailOrder.nullable(),
+    integratedCalendarAppointments: z.array(zNestedIntegratedCalendarAppointment).optional(),
+    integratedAppointmentLocation: zNestedIntegratedAppointmentLocation.nullish()
 });
 
-export const zOrderListCustomerWritable = z.object({
+export const zAppointmentResponse = z.object({
     id: z.string(),
-    externalId: z.string(),
-    firstName: z.string().nullable(),
-    lastName: z.string().nullable(),
-    email: z.string().nullable(),
-    phone: z.string().nullable(),
+    name: z.string(),
+    productId: z.string(),
+    staffMemberId: z.string().nullable(),
+    locationId: z.string().nullable(),
     storeId: z.string(),
-    language: zLanguageCode,
-    refreshToken: z.string().nullable(),
+    customerId: z.string().nullable(),
+    from: z.string().datetime(),
+    to: z.string().datetime(),
+    displayAddress: z.string().nullable(),
+    addressId: z.string().nullish(),
+    addressLine1: z.string().nullish(),
+    addressLine2: z.string().nullish(),
+    city: z.string().nullish(),
+    state: z.string().nullish(),
+    postalCode: z.string().nullish(),
+    country: z.string().nullish(),
+    status: zAppointmentStatusType,
+    cancelReason: z.string().nullish(),
+    createdBy: zAppointmentCreatedByEnum,
+    reminderSentAt: z.string().datetime().nullable(),
+    numberOfAttendees: z.number().default(1),
+    customAttributes: z.record(z.string()).nullish(),
     createdAt: z.string().datetime(),
     updatedAt: z.string().datetime().nullable(),
-    emailVerifiedAt: z.string().datetime().nullable(),
     deletedAt: z.string().datetime().nullable(),
-    isEmailVerified: z.boolean(),
-    isPasswordSet: z.boolean()
+    deliveryAddress: zDeliveryAddress.nullish(),
+    externalOrderId: z.string().nullable(),
+    externalOrderName: z.string().nullable(),
+    pendingReason: zStorefrontAppointmentPendingReason.nullish(),
+    product: zAppointmentProduct,
+    staffMember: zAppointmentStaffMember.nullable(),
+    location: zAppointmentLocation.nullable(),
+    addOns: z.array(zAppointmentAddOn),
+    guests: z.array(zAppointmentGuest),
+    order: zNestedOrder.nullish()
 });
 
-export const zOrderListItemResponseWritable = z.object({
+export const zOrderListAppointment = z.object({
+    id: z.string(),
+    name: z.string(),
+    productId: z.string(),
+    staffMemberId: z.string().nullable(),
+    locationId: z.string().nullable(),
+    storeId: z.string(),
+    customerId: z.string().nullable(),
+    from: z.string().datetime(),
+    to: z.string().datetime(),
+    displayAddress: z.string().nullable(),
+    addressId: z.string().nullish(),
+    addressLine1: z.string().nullish(),
+    addressLine2: z.string().nullish(),
+    city: z.string().nullish(),
+    state: z.string().nullish(),
+    postalCode: z.string().nullish(),
+    country: z.string().nullish(),
+    status: zAppointmentStatusType,
+    cancelReason: z.string().nullish(),
+    createdBy: zAppointmentCreatedByEnum,
+    reminderSentAt: z.string().datetime().nullable(),
+    numberOfAttendees: z.number().default(1),
+    customAttributes: z.record(z.string()).nullish(),
+    createdAt: z.string().datetime(),
+    updatedAt: z.string().datetime().nullable(),
+    deletedAt: z.string().datetime().nullable(),
+    deliveryAddress: zDeliveryAddress.nullish(),
+    externalOrderId: z.string().nullable(),
+    externalOrderName: z.string().nullable(),
+    pendingReason: zStorefrontAppointmentPendingReason.nullish(),
+    product: zOrderListAppointmentProduct,
+    staffMember: zOrderListAppointmentStaffMember.nullable(),
+    location: zOrderListAppointmentLocation.nullable(),
+    order: zNestedOrder.nullish()
+});
+
+export const zOrderListLineItem = z.object({
+    orderId: z.string().nullable(),
+    appointmentId: z.string().nullable(),
+    externalId: z.string().nullable(),
+    originalUnitPrice: z.number(),
+    discountedUnitPrice: z.number(),
+    unitTaxAmount: z.number(),
+    quantity: z.number(),
+    createdAt: z.string().datetime(),
+    updatedAt: z.string().datetime().nullable(),
+    deletedAt: z.string().datetime().nullable(),
+    addOnSubtotal: z.number(),
+    addOnTotalTax: z.number(),
+    originalSubtotal: z.number(),
+    totalDiscount: z.number(),
+    discountedSubtotal: z.number(),
+    discountedTotal: z.number(),
+    totalTax: z.number(),
+    refundedQuantity: z.number(),
+    refundableQuantity: z.number(),
+    appointment: zOrderListAppointment,
+    addOnLineItems: z.array(zOrderListAddOnLineItem)
+});
+
+export const zOrderListItemResponse = z.object({
     id: z.string(),
     paymentCurrencyCode: z.string(),
     taxesIncluded: z.boolean(),
@@ -7839,30 +7644,81 @@ export const zOrderListItemResponseWritable = z.object({
         'fulfilled',
         'unfulfilled'
     ]),
-    customer: zOrderListCustomerWritable,
+    customer: zOrderListCustomer,
     lineItems: z.array(zOrderListLineItem),
-    transactions: z.array(zOrderListTransaction)
+    transactions: z.array(zOrderListTransaction),
+    appointments: z.array(zNestedAppointment).optional(),
+    refundableTransactions: z.array(zNestedOrderTransaction).optional(),
+    services: z.array(zNestedProduct).optional(),
+    staffMembers: z.array(zNestedStaffMember).optional(),
+    locations: z.array(zNestedLocation).optional(),
+    appliedDiscounts: z.array(zNestedAppliedDiscount).optional()
 });
 
-export const zOrderDetailCustomerWritable = z.object({
+export const zOrderDetailAppointment = z.object({
     id: z.string(),
-    externalId: z.string(),
-    firstName: z.string().nullable(),
-    lastName: z.string().nullable(),
-    email: z.string().nullable(),
-    phone: z.string().nullable(),
+    name: z.string(),
+    productId: z.string(),
+    staffMemberId: z.string().nullable(),
+    locationId: z.string().nullable(),
     storeId: z.string(),
-    language: zLanguageCode,
-    refreshToken: z.string().nullable(),
+    customerId: z.string().nullable(),
+    from: z.string().datetime(),
+    to: z.string().datetime(),
+    displayAddress: z.string().nullable(),
+    addressId: z.string().nullish(),
+    addressLine1: z.string().nullish(),
+    addressLine2: z.string().nullish(),
+    city: z.string().nullish(),
+    state: z.string().nullish(),
+    postalCode: z.string().nullish(),
+    country: z.string().nullish(),
+    status: zAppointmentStatusType,
+    cancelReason: z.string().nullish(),
+    createdBy: zAppointmentCreatedByEnum,
+    reminderSentAt: z.string().datetime().nullable(),
+    numberOfAttendees: z.number().default(1),
+    customAttributes: z.record(z.string()).nullish(),
     createdAt: z.string().datetime(),
     updatedAt: z.string().datetime().nullable(),
-    emailVerifiedAt: z.string().datetime().nullable(),
     deletedAt: z.string().datetime().nullable(),
-    isEmailVerified: z.boolean(),
-    isPasswordSet: z.boolean()
+    deliveryAddress: zDeliveryAddress.nullish(),
+    externalOrderId: z.string().nullable(),
+    externalOrderName: z.string().nullable(),
+    pendingReason: zStorefrontAppointmentPendingReason.nullish(),
+    product: zOrderDetailAppointmentProduct,
+    staffMember: zOrderDetailAppointmentStaffMember.nullable(),
+    location: zOrderDetailAppointmentLocation.nullable(),
+    order: zNestedOrder.nullish()
 });
 
-export const zOrderDetailResponseWritable = z.object({
+export const zOrderDetailLineItem = z.object({
+    orderId: z.string().nullable(),
+    appointmentId: z.string().nullable(),
+    externalId: z.string().nullable(),
+    originalUnitPrice: z.number(),
+    discountedUnitPrice: z.number(),
+    unitTaxAmount: z.number(),
+    quantity: z.number(),
+    createdAt: z.string().datetime(),
+    updatedAt: z.string().datetime().nullable(),
+    deletedAt: z.string().datetime().nullable(),
+    addOnSubtotal: z.number(),
+    addOnTotalTax: z.number(),
+    originalSubtotal: z.number(),
+    totalDiscount: z.number(),
+    discountedSubtotal: z.number(),
+    discountedTotal: z.number(),
+    totalTax: z.number(),
+    refundedQuantity: z.number(),
+    refundableQuantity: z.number(),
+    appointment: zOrderDetailAppointment,
+    addOnLineItems: z.array(zOrderDetailAddOnLineItem),
+    refundLineItems: z.array(zOrderDetailLineItemRefundLineItem),
+    order: zNestedOrder.nullish()
+});
+
+export const zOrderDetailResponse = z.object({
     id: z.string(),
     paymentCurrencyCode: z.string(),
     taxesIncluded: z.boolean(),
@@ -7925,31 +7781,79 @@ export const zOrderDetailResponseWritable = z.object({
         'fulfilled',
         'unfulfilled'
     ]),
-    customer: zOrderDetailCustomerWritable,
+    customer: zOrderDetailCustomer,
     lineItems: z.array(zOrderDetailLineItem),
     transactions: z.array(zOrderDetailTransaction),
-    refunds: z.array(zOrderDetailRefund)
+    refunds: z.array(zOrderDetailRefund),
+    appointments: z.array(zNestedAppointment).optional(),
+    refundableTransactions: z.array(zNestedOrderTransaction).optional(),
+    services: z.array(zNestedProduct).optional(),
+    staffMembers: z.array(zNestedStaffMember).optional(),
+    locations: z.array(zNestedLocation).optional(),
+    appliedDiscounts: z.array(zNestedAppliedDiscount).optional()
 });
 
-export const zCartCustomerWritable = z.object({
+export const zCartItemAppointment = z.object({
     id: z.string(),
-    externalId: z.string(),
-    firstName: z.string().nullable(),
-    lastName: z.string().nullable(),
-    email: z.string().nullable(),
-    phone: z.string().nullable(),
+    name: z.string(),
+    productId: z.string(),
+    staffMemberId: z.string().nullable(),
+    locationId: z.string().nullable(),
     storeId: z.string(),
-    language: zLanguageCode,
-    refreshToken: z.string().nullable(),
+    customerId: z.string().nullable(),
+    from: z.string().datetime(),
+    to: z.string().datetime(),
+    displayAddress: z.string().nullable(),
+    addressId: z.string().nullish(),
+    addressLine1: z.string().nullish(),
+    addressLine2: z.string().nullish(),
+    city: z.string().nullish(),
+    state: z.string().nullish(),
+    postalCode: z.string().nullish(),
+    country: z.string().nullish(),
+    status: zAppointmentStatusType,
+    cancelReason: z.string().nullish(),
+    createdBy: zAppointmentCreatedByEnum,
+    reminderSentAt: z.string().datetime().nullable(),
+    numberOfAttendees: z.number().default(1),
+    customAttributes: z.record(z.string()).nullish(),
     createdAt: z.string().datetime(),
     updatedAt: z.string().datetime().nullable(),
-    emailVerifiedAt: z.string().datetime().nullable(),
     deletedAt: z.string().datetime().nullable(),
-    isEmailVerified: z.boolean(),
-    isPasswordSet: z.boolean()
+    deliveryAddress: zDeliveryAddress.nullish(),
+    externalOrderId: z.string().nullable(),
+    externalOrderName: z.string().nullable(),
+    pendingReason: zStorefrontAppointmentPendingReason.nullish(),
+    product: zCartItemProduct,
+    staffMember: zCartItemStaffMember.nullable(),
+    location: zCartItemLocation.nullable(),
+    order: zNestedOrder.nullish()
 });
 
-export const zCartResponseWritable = z.object({
+export const zCartItem = z.object({
+    id: z.string(),
+    cartId: z.string(),
+    appointmentId: z.string(),
+    originalUnitPrice: z.number(),
+    discountedUnitPrice: z.number(),
+    unitTaxAmount: z.number(),
+    quantity: z.number(),
+    createdAt: z.string().datetime(),
+    updatedAt: z.string().datetime().nullable(),
+    deletedAt: z.string().datetime().nullable(),
+    discounts: z.array(zCartItemAppliedDiscount),
+    originalSubtotal: z.number(),
+    totalDiscount: z.number(),
+    discountedSubtotal: z.number(),
+    totalTax: z.number(),
+    discountedTotal: z.number(),
+    addOnSubtotal: z.number(),
+    addOnTotalTax: z.number(),
+    appointment: zCartItemAppointment.nullable(),
+    addOnItems: z.array(zCartAddOnItem)
+});
+
+export const zCartResponse = z.object({
     id: z.string(),
     storeId: z.string(),
     customerId: z.string().nullable(),
@@ -7990,30 +7894,72 @@ export const zCartResponseWritable = z.object({
     creditCovered: z.number().nullish(),
     creditRemaining: z.number().nullish(),
     creditValueType: z.string().nullish(),
-    customer: zCartCustomerWritable.nullable(),
+    customer: zCartCustomer.nullable(),
     items: z.array(zCartItem),
     payments: z.array(zCartPayment)
 });
 
-export const zCheckoutStartCartCustomerWritable = z.object({
+export const zCheckoutStartCartItemAppointment = z.object({
     id: z.string(),
-    externalId: z.string(),
-    firstName: z.string().nullable(),
-    lastName: z.string().nullable(),
-    email: z.string().nullable(),
-    phone: z.string().nullable(),
+    name: z.string(),
+    productId: z.string(),
+    staffMemberId: z.string().nullable(),
+    locationId: z.string().nullable(),
     storeId: z.string(),
-    language: zLanguageCode,
-    refreshToken: z.string().nullable(),
+    customerId: z.string().nullable(),
+    from: z.string().datetime(),
+    to: z.string().datetime(),
+    displayAddress: z.string().nullable(),
+    addressId: z.string().nullish(),
+    addressLine1: z.string().nullish(),
+    addressLine2: z.string().nullish(),
+    city: z.string().nullish(),
+    state: z.string().nullish(),
+    postalCode: z.string().nullish(),
+    country: z.string().nullish(),
+    status: zAppointmentStatusType,
+    cancelReason: z.string().nullish(),
+    createdBy: zAppointmentCreatedByEnum,
+    reminderSentAt: z.string().datetime().nullable(),
+    numberOfAttendees: z.number().default(1),
+    customAttributes: z.record(z.string()).nullish(),
     createdAt: z.string().datetime(),
     updatedAt: z.string().datetime().nullable(),
-    emailVerifiedAt: z.string().datetime().nullable(),
     deletedAt: z.string().datetime().nullable(),
-    isEmailVerified: z.boolean(),
-    isPasswordSet: z.boolean()
+    deliveryAddress: zDeliveryAddress.nullish(),
+    externalOrderId: z.string().nullable(),
+    externalOrderName: z.string().nullable(),
+    pendingReason: zStorefrontAppointmentPendingReason.nullish(),
+    product: zCheckoutStartCartItemProduct.optional(),
+    staffMember: zCheckoutStartCartItemStaffMember.nullish(),
+    location: zCheckoutStartCartItemLocation.nullish(),
+    order: zNestedOrder.nullish()
 });
 
-export const zCheckoutStartCartWritable = z.object({
+export const zCheckoutStartCartItem = z.object({
+    id: z.string(),
+    cartId: z.string(),
+    appointmentId: z.string(),
+    originalUnitPrice: z.number(),
+    discountedUnitPrice: z.number(),
+    unitTaxAmount: z.number(),
+    quantity: z.number(),
+    createdAt: z.string().datetime(),
+    updatedAt: z.string().datetime().nullable(),
+    deletedAt: z.string().datetime().nullable(),
+    discounts: z.array(zCartItemAppliedDiscount),
+    originalSubtotal: z.number(),
+    totalDiscount: z.number(),
+    discountedSubtotal: z.number(),
+    totalTax: z.number(),
+    discountedTotal: z.number(),
+    addOnSubtotal: z.number(),
+    addOnTotalTax: z.number(),
+    appointment: zCheckoutStartCartItemAppointment.nullish(),
+    addOnItems: z.array(zCheckoutStartCartAddOnItem).optional()
+});
+
+export const zCheckoutStartCart = z.object({
     id: z.string(),
     storeId: z.string(),
     customerId: z.string().nullable(),
@@ -8054,43 +8000,89 @@ export const zCheckoutStartCartWritable = z.object({
     creditCovered: z.number().nullish(),
     creditRemaining: z.number().nullish(),
     creditValueType: z.string().nullish(),
-    customer: zCheckoutStartCartCustomerWritable.nullish(),
+    customer: zCheckoutStartCartCustomer.nullish(),
     items: z.array(zCheckoutStartCartItem).optional(),
     payments: z.array(zCheckoutStartCartPayment).optional()
 });
 
-export const zCheckoutStartResponseWritable = z.object({
+export const zCheckoutStartResponse = z.object({
     provider: zPaymentProviderName,
     clientSecret: z.string().nullish(),
     redirectUrl: z.string().nullish(),
     stripeAccountId: z.string().nullish(),
     publishableKey: z.string().nullish(),
     paymentId: z.string(),
-    cart: zCheckoutStartCartWritable,
+    cart: zCheckoutStartCart,
     invalidItemIds: z.array(z.string()),
     revivedItemIds: z.array(z.string()),
     discountCodeCleared: z.boolean().nullish()
 });
 
-export const zCheckoutOrderCustomerWritable = z.object({
+export const zCheckoutOrderAppointment = z.object({
     id: z.string(),
-    externalId: z.string(),
-    firstName: z.string().nullable(),
-    lastName: z.string().nullable(),
-    email: z.string().nullable(),
-    phone: z.string().nullable(),
+    name: z.string(),
+    productId: z.string(),
+    staffMemberId: z.string().nullable(),
+    locationId: z.string().nullable(),
     storeId: z.string(),
-    language: zLanguageCode,
-    refreshToken: z.string().nullable(),
+    customerId: z.string().nullable(),
+    from: z.string().datetime(),
+    to: z.string().datetime(),
+    displayAddress: z.string().nullable(),
+    addressId: z.string().nullish(),
+    addressLine1: z.string().nullish(),
+    addressLine2: z.string().nullish(),
+    city: z.string().nullish(),
+    state: z.string().nullish(),
+    postalCode: z.string().nullish(),
+    country: z.string().nullish(),
+    status: zAppointmentStatusType,
+    cancelReason: z.string().nullish(),
+    createdBy: zAppointmentCreatedByEnum,
+    reminderSentAt: z.string().datetime().nullable(),
+    numberOfAttendees: z.number().default(1),
+    customAttributes: z.record(z.string()).nullish(),
     createdAt: z.string().datetime(),
     updatedAt: z.string().datetime().nullable(),
-    emailVerifiedAt: z.string().datetime().nullable(),
     deletedAt: z.string().datetime().nullable(),
-    isEmailVerified: z.boolean(),
-    isPasswordSet: z.boolean()
+    deliveryAddress: zDeliveryAddress.nullish(),
+    externalOrderId: z.string().nullable(),
+    externalOrderName: z.string().nullable(),
+    pendingReason: zStorefrontAppointmentPendingReason.nullish(),
+    product: zCheckoutOrderAppointmentProduct.optional(),
+    staffMember: zCheckoutOrderAppointmentStaffMember.nullish(),
+    location: zCheckoutOrderAppointmentLocation.nullish(),
+    addOns: z.array(zCheckoutOrderAppointmentAddOn).optional(),
+    order: zNestedOrder.nullish()
 });
 
-export const zCheckoutOrderWritable = z.object({
+export const zCheckoutOrderLineItem = z.object({
+    orderId: z.string().nullable(),
+    appointmentId: z.string().nullable(),
+    externalId: z.string().nullable(),
+    originalUnitPrice: z.number(),
+    discountedUnitPrice: z.number(),
+    unitTaxAmount: z.number(),
+    quantity: z.number(),
+    createdAt: z.string().datetime(),
+    updatedAt: z.string().datetime().nullable(),
+    deletedAt: z.string().datetime().nullable(),
+    addOnSubtotal: z.number(),
+    addOnTotalTax: z.number(),
+    originalSubtotal: z.number(),
+    totalDiscount: z.number(),
+    discountedSubtotal: z.number(),
+    discountedTotal: z.number(),
+    totalTax: z.number(),
+    refundedQuantity: z.number(),
+    refundableQuantity: z.number(),
+    appointment: zCheckoutOrderAppointment.optional(),
+    addOnLineItems: z.array(zCheckoutOrderAddOnLineItem).optional(),
+    refundLineItems: z.array(zCheckoutOrderLineItemRefundLineItem).optional(),
+    order: zNestedOrder.nullish()
+});
+
+export const zCheckoutOrder = z.object({
     id: z.string(),
     paymentCurrencyCode: z.string(),
     taxesIncluded: z.boolean(),
@@ -8153,13 +8145,19 @@ export const zCheckoutOrderWritable = z.object({
         'fulfilled',
         'unfulfilled'
     ]),
-    customer: zCheckoutOrderCustomerWritable.nullish(),
+    customer: zCheckoutOrderCustomer.nullish(),
     lineItems: z.array(zCheckoutOrderLineItem).optional(),
-    transactions: z.array(zCheckoutOrderTransaction).optional()
+    transactions: z.array(zCheckoutOrderTransaction).optional(),
+    appointments: z.array(zNestedAppointment).optional(),
+    refundableTransactions: z.array(zNestedOrderTransaction).optional(),
+    services: z.array(zNestedProduct).optional(),
+    staffMembers: z.array(zNestedStaffMember).optional(),
+    locations: z.array(zNestedLocation).optional(),
+    appliedDiscounts: z.array(zNestedAppliedDiscount).optional()
 });
 
-export const zCheckoutResponseWritable = z.object({
-    order: zCheckoutOrderWritable,
+export const zCheckoutResponse = z.object({
+    order: zCheckoutOrder,
     auth: zCheckoutAuthTokens.optional(),
     customer: zCheckoutCustomerInfo.optional(),
     paymentInstructions: zPaymentInstructions.optional()
@@ -8235,95 +8233,6 @@ export const zSelfServiceUpdateMarketingConsentResponse = zMarketingConsentRespo
 
 export const zSelfServiceChangePasswordBody = zUpdateCustomerPassword;
 
-export const zAppointmentListQuery = z.object({
-    page: z.number().gte(1).optional().default(1),
-    take: z.number().gte(1).lte(100).optional().default(50),
-    status: z.array(z.enum([
-        'pending',
-        'scheduled',
-        'completed',
-        'canceled'
-    ])).optional(),
-    staffMembers: z.array(z.string()).optional(),
-    products: z.array(z.string()).optional(),
-    locations: z.array(z.string()).optional(),
-    date: z.string().regex(/\d{4}\-(0[1-9]|1[012])\-(0[1-9]|[12][0-9]|3[01])/).optional(),
-    orderBy: z.enum([
-        'from',
-        'to',
-        'productId',
-        'staffMemberId',
-        'customerId',
-        'createdAt'
-    ]).optional(),
-    order: z.enum(['ASC', 'DESC']).optional().default('ASC'),
-    limit: z.number().optional()
-});
-
-/**
- * Collection of customer appointments
- */
-export const zAppointmentListResponse = z.object({
-    data: z.array(zAppointmentListItemResponse),
-    meta: zCollectionMeta
-});
-
-/**
- * Appointment details to create
- */
-export const zAppointmentCreateBody = zCreateAppointment;
-
-/**
- * The appointment has been successfully created
- */
-export const zAppointmentCreateResponse = zAppointmentCreatedResponse;
-
-export const zAppointmentFindPath = z.object({
-    appointmentId: z.string()
-});
-
-/**
- * The appointment details
- */
-export const zAppointmentFindResponse = zAppointmentDetailResponse;
-
-export const zAppointmentFindByExternalOrderNamePath = z.object({
-    externalOrderName: z.string()
-});
-
-/**
- * The appointment details
- */
-export const zAppointmentFindByExternalOrderNameResponse = zAppointmentDetailResponse;
-
-/**
- * New appointment time details
- */
-export const zAppointmentRescheduleBody = zRescheduleAppointment;
-
-export const zAppointmentReschedulePath = z.object({
-    appointmentId: z.string()
-});
-
-/**
- * The rescheduled appointment details
- */
-export const zAppointmentRescheduleResponse = zAppointmentResponse;
-
-/**
- * Cancellation details including reason
- */
-export const zAppointmentCancelBody = zCancelAppointment;
-
-export const zAppointmentCancelPath = z.object({
-    appointmentId: z.string()
-});
-
-/**
- * The canceled appointment details
- */
-export const zAppointmentCancelResponse = zAppointmentResponse;
-
 /**
  * Feedback answers from the customer
  */
@@ -8366,150 +8275,6 @@ export const zAppointmentRemoveGuestQuery = z.object({
  */
 export const zAppointmentGetBookingPreferencesResponse = zCustomerBookingPreferencesResponse;
 
-export const zOrderListQuery = z.object({
-    page: z.number().gte(1).optional().default(1),
-    take: z.number().gte(1).lte(100).optional().default(50),
-    name: z.string().optional(),
-    paymentStatuses: z.array(z.enum([
-        'unpaid',
-        'paid',
-        'partially-paid',
-        'voided'
-    ])).optional(),
-    fulfillmentStatuses: z.array(z.enum([
-        'partially-fulfilled',
-        'fulfilled',
-        'unfulfilled'
-    ])).optional(),
-    customers: z.array(z.string()).optional(),
-    services: z.array(z.string()).optional(),
-    staffMembers: z.array(z.string()).optional(),
-    locations: z.array(z.string()).optional(),
-    orderBy: z.enum(['customerId', 'createdAt']).optional(),
-    order: z.enum(['ASC', 'DESC']).optional().default('ASC')
-});
-
-/**
- * Collection of customer orders
- */
-export const zOrderListResponse = z.object({
-    data: z.array(zOrderListItemResponse),
-    meta: zCollectionMeta
-});
-
-export const zOrderFindPath = z.object({
-    orderId: z.string()
-});
-
-/**
- * The order details
- */
-export const zOrderFindResponse = zOrderDetailResponse;
-
-export const zCartGetHeaders = z.object({
-    'X-Cart-Id': z.string()
-});
-
-/**
- * Cart fetched
- */
-export const zCartGetResponse = zCartResponse;
-
-export const zCartCreateOrGetHeaders = z.object({
-    'X-Cart-Id': z.string()
-});
-
-/**
- * Cart created or fetched
- */
-export const zCartCreateOrGetResponse = zCartResponse;
-
-export const zCartAddItemBody = zCreateCartItem;
-
-export const zCartAddItemHeaders = z.object({
-    'X-Cart-Id': z.string()
-});
-
-/**
- * Item added
- */
-export const zCartAddItemResponse = zCartResponse;
-
-export const zCartRemoveItemPath = z.object({
-    itemId: z.string()
-});
-
-/**
- * Item removed
- */
-export const zCartRemoveItemResponse = zCartResponse;
-
-export const zCartExtendExpirationHeaders = z.object({
-    'X-Cart-Id': z.string()
-});
-
-/**
- * Cart expiration extended
- */
-export const zCartExtendExpirationResponse = zCartResponse;
-
-export const zCartAddAddOnBody = zAddCartAddOn;
-
-export const zCartAddAddOnHeaders = z.object({
-    'X-Cart-Id': z.string()
-});
-
-export const zCartAddAddOnPath = z.object({
-    cartItemId: z.string()
-});
-
-/**
- * Add-on added to cart item
- */
-export const zCartAddAddOnResponse = zCartResponse;
-
-export const zCartRemoveAddOnPath = z.object({
-    cartAddOnItemId: z.string()
-});
-
-/**
- * Cart add-on removed
- */
-export const zCartRemoveAddOnResponse = zCartResponse;
-
-export const zCartUpdateAddOnQuantityBody = zUpdateCartAddOn;
-
-export const zCartUpdateAddOnQuantityPath = z.object({
-    cartAddOnItemId: z.string()
-});
-
-/**
- * Cart add-on quantity updated
- */
-export const zCartUpdateAddOnQuantityResponse = zCartResponse;
-
-export const zCheckoutStartBody = zStartCheckout;
-
-export const zCheckoutStartHeaders = z.object({
-    'X-Cart-Id': z.string()
-});
-
-/**
- * Checkout started with provider info and client secret (if any).
- */
-export const zCheckoutStartResponse2 = zCheckoutStartResponse;
-
-export const zCheckoutSubmitBody = zSubmitCheckout;
-
-export const zCheckoutSubmitHeaders = z.object({
-    'X-Cart-Id': z.string()
-});
-
-/**
- * Order created; auth tokens only for the signed-in or newly created customer
- */
-export const zCheckoutSubmitResponse = zCheckoutResponse;
-
 export const zCheckoutGetCartQuestionsHeaders = z.object({
     'X-Cart-Id': z.string()
 });
@@ -8539,26 +8304,6 @@ export const zCheckoutSaveAnswersBody = zCheckoutQuestionAnswers;
 export const zCheckoutSaveAnswersHeaders = z.object({
     'X-Cart-Id': z.string()
 });
-
-export const zCartDiscountRemoveCodeHeaders = z.object({
-    'X-Cart-Id': z.string()
-});
-
-/**
- * Cart with discount removed
- */
-export const zCartDiscountRemoveCodeResponse = zCartResponse;
-
-export const zCartDiscountApplyCodeBody = zApplyCode;
-
-export const zCartDiscountApplyCodeHeaders = z.object({
-    'X-Cart-Id': z.string()
-});
-
-/**
- * Cart with discount applied
- */
-export const zCartDiscountApplyCodeResponse = zCartResponse;
 
 /**
  * Public settings retrieved successfully
@@ -8893,3 +8638,256 @@ export const zImageGetPath = z.object({
  * Image
  */
 export const zImageGetResponse = zImageResponse;
+
+export const zAppointmentListQuery = z.object({
+    page: z.number().gte(1).optional().default(1),
+    take: z.number().gte(1).lte(100).optional().default(50),
+    status: z.array(z.enum([
+        'pending',
+        'scheduled',
+        'completed',
+        'canceled'
+    ])).optional(),
+    staffMembers: z.array(z.string()).optional(),
+    products: z.array(z.string()).optional(),
+    locations: z.array(z.string()).optional(),
+    date: z.string().regex(/\d{4}\-(0[1-9]|1[012])\-(0[1-9]|[12][0-9]|3[01])/).optional(),
+    orderBy: z.enum([
+        'from',
+        'to',
+        'productId',
+        'staffMemberId',
+        'customerId',
+        'createdAt'
+    ]).optional(),
+    order: z.enum(['ASC', 'DESC']).optional().default('ASC'),
+    limit: z.number().optional()
+});
+
+/**
+ * Collection of customer appointments
+ */
+export const zAppointmentListResponse = z.object({
+    data: z.array(zAppointmentListItemResponse),
+    meta: zCollectionMeta
+});
+
+/**
+ * Appointment details to create
+ */
+export const zAppointmentCreateBody = zCreateAppointment;
+
+/**
+ * The appointment has been successfully created
+ */
+export const zAppointmentCreateResponse = zAppointmentCreatedResponse;
+
+export const zAppointmentFindPath = z.object({
+    appointmentId: z.string()
+});
+
+/**
+ * The appointment details
+ */
+export const zAppointmentFindResponse = zAppointmentDetailResponse;
+
+export const zAppointmentFindByExternalOrderNamePath = z.object({
+    externalOrderName: z.string()
+});
+
+/**
+ * The appointment details
+ */
+export const zAppointmentFindByExternalOrderNameResponse = zAppointmentDetailResponse;
+
+/**
+ * New appointment time details
+ */
+export const zAppointmentRescheduleBody = zRescheduleAppointment;
+
+export const zAppointmentReschedulePath = z.object({
+    appointmentId: z.string()
+});
+
+/**
+ * The rescheduled appointment details
+ */
+export const zAppointmentRescheduleResponse = zAppointmentResponse;
+
+/**
+ * Cancellation details including reason
+ */
+export const zAppointmentCancelBody = zCancelAppointment;
+
+export const zAppointmentCancelPath = z.object({
+    appointmentId: z.string()
+});
+
+/**
+ * The canceled appointment details
+ */
+export const zAppointmentCancelResponse = zAppointmentResponse;
+
+export const zOrderListQuery = z.object({
+    page: z.number().gte(1).optional().default(1),
+    take: z.number().gte(1).lte(100).optional().default(50),
+    name: z.string().optional(),
+    paymentStatuses: z.array(z.enum([
+        'unpaid',
+        'paid',
+        'partially-paid',
+        'voided'
+    ])).optional(),
+    fulfillmentStatuses: z.array(z.enum([
+        'partially-fulfilled',
+        'fulfilled',
+        'unfulfilled'
+    ])).optional(),
+    customers: z.array(z.string()).optional(),
+    services: z.array(z.string()).optional(),
+    staffMembers: z.array(z.string()).optional(),
+    locations: z.array(z.string()).optional(),
+    orderBy: z.enum(['customerId', 'createdAt']).optional(),
+    order: z.enum(['ASC', 'DESC']).optional().default('ASC')
+});
+
+/**
+ * Collection of customer orders
+ */
+export const zOrderListResponse = z.object({
+    data: z.array(zOrderListItemResponse),
+    meta: zCollectionMeta
+});
+
+export const zOrderFindPath = z.object({
+    orderId: z.string()
+});
+
+/**
+ * The order details
+ */
+export const zOrderFindResponse = zOrderDetailResponse;
+
+export const zCartGetHeaders = z.object({
+    'X-Cart-Id': z.string()
+});
+
+/**
+ * Cart fetched
+ */
+export const zCartGetResponse = zCartResponse;
+
+export const zCartCreateOrGetHeaders = z.object({
+    'X-Cart-Id': z.string()
+});
+
+/**
+ * Cart created or fetched
+ */
+export const zCartCreateOrGetResponse = zCartResponse;
+
+export const zCartAddItemBody = zCreateCartItem;
+
+export const zCartAddItemHeaders = z.object({
+    'X-Cart-Id': z.string()
+});
+
+/**
+ * Item added
+ */
+export const zCartAddItemResponse = zCartResponse;
+
+export const zCartRemoveItemPath = z.object({
+    itemId: z.string()
+});
+
+/**
+ * Item removed
+ */
+export const zCartRemoveItemResponse = zCartResponse;
+
+export const zCartExtendExpirationHeaders = z.object({
+    'X-Cart-Id': z.string()
+});
+
+/**
+ * Cart expiration extended
+ */
+export const zCartExtendExpirationResponse = zCartResponse;
+
+export const zCartAddAddOnBody = zAddCartAddOn;
+
+export const zCartAddAddOnHeaders = z.object({
+    'X-Cart-Id': z.string()
+});
+
+export const zCartAddAddOnPath = z.object({
+    cartItemId: z.string()
+});
+
+/**
+ * Add-on added to cart item
+ */
+export const zCartAddAddOnResponse = zCartResponse;
+
+export const zCartRemoveAddOnPath = z.object({
+    cartAddOnItemId: z.string()
+});
+
+/**
+ * Cart add-on removed
+ */
+export const zCartRemoveAddOnResponse = zCartResponse;
+
+export const zCartUpdateAddOnQuantityBody = zUpdateCartAddOn;
+
+export const zCartUpdateAddOnQuantityPath = z.object({
+    cartAddOnItemId: z.string()
+});
+
+/**
+ * Cart add-on quantity updated
+ */
+export const zCartUpdateAddOnQuantityResponse = zCartResponse;
+
+export const zCheckoutStartBody = zStartCheckout;
+
+export const zCheckoutStartHeaders = z.object({
+    'X-Cart-Id': z.string()
+});
+
+/**
+ * Checkout started with provider info and client secret (if any).
+ */
+export const zCheckoutStartResponse2 = zCheckoutStartResponse;
+
+export const zCheckoutSubmitBody = zSubmitCheckout;
+
+export const zCheckoutSubmitHeaders = z.object({
+    'X-Cart-Id': z.string()
+});
+
+/**
+ * Order created; auth tokens only for the signed-in or newly created customer
+ */
+export const zCheckoutSubmitResponse = zCheckoutResponse;
+
+export const zCartDiscountRemoveCodeHeaders = z.object({
+    'X-Cart-Id': z.string()
+});
+
+/**
+ * Cart with discount removed
+ */
+export const zCartDiscountRemoveCodeResponse = zCartResponse;
+
+export const zCartDiscountApplyCodeBody = zApplyCode;
+
+export const zCartDiscountApplyCodeHeaders = z.object({
+    'X-Cart-Id': z.string()
+});
+
+/**
+ * Cart with discount applied
+ */
+export const zCartDiscountApplyCodeResponse = zCartResponse;
