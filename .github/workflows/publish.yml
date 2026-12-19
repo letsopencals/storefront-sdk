@@ -9,7 +9,8 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: write # gh release create
+      id-token: write # npm trusted publishing (OIDC); no npm token is used
     steps:
       - uses: actions/checkout@v4
         with:
@@ -17,8 +18,12 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           registry-url: 'https://registry.npmjs.org'
+
+      # Trusted publishing needs npm 11.5.1 or later
+      - name: Update npm
+        run: npm install -g npm@latest && npm --version
 
       - name: Check if version is already published
         id: version
@@ -34,8 +39,6 @@ jobs:
           else
             echo "published=false" >> $GITHUB_OUTPUT
           fi
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Install dependencies
         if: steps.version.outputs.published == 'false'
@@ -48,8 +51,6 @@ jobs:
       - name: Publish to npm
         if: steps.version.outputs.published == 'false'
         run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Create GitHub Release
         if: steps.version.outputs.published == 'false'
