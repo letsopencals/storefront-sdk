@@ -113,6 +113,25 @@ const { data } = await ProductService.getCurrentAvailabilities({
 });
 ```
 
+#### Slot prices
+
+Pass `includePrice: true` (on `getCurrentAvailabilities` and `getNearestAvailability`) to get a `price`
+(`SlotPrice`) on each slot: what one attendee pays for that slot after the store's pricing rules. `maxAmount` is
+set when the staff members or locations that can serve the slot cost different amounts (show "from" `amount`),
+`baseAmount` is the catalog price before rules, and `labels` holds the customer labels of the applied rules
+(e.g. "Off-peak"). The cart still quotes the final price.
+
+```ts
+const { data } = await ProductService.getCurrentAvailabilities({
+  path: { productId: 'prod_123' },
+  query: { date: '2026-06-15', duration: '7200', includePrice: true },
+});
+```
+
+`ProductService.getPriceSchedule({ path: { productId }, query: { from, to } })` returns a product's base price and
+the stretches of time where pricing rules change it (`PriceSchedule`, up to 31 days), for price legends and
+calendars.
+
 ### Cart & Checkout
 
 Every cart and checkout call names its cart with the `X-Cart-Id` header. The examples assume
@@ -246,7 +265,7 @@ toLocalFromUtc('2025-06-15T14:00:00Z', 'America/New_York');
 
 | Service | Methods |
 |---------|---------|
-| `ProductService` | `list`, `get`, `getBySlug`, `getByExternalId`, `getCurrentAvailabilities`, `getCurrentAvailabilitiesMerged`, `getNearestAvailability` |
+| `ProductService` | `list`, `get`, `getBySlug`, `getByExternalId`, `getCurrentAvailabilities`, `getCurrentAvailabilitiesMerged`, `getNearestAvailability`, `getPriceSchedule` |
 | `AuthService` | `signIn`, `signUp`, `oauth`, `refresh`, `requestPasswordReset`, `resetPassword`, `requestEmailVerification`, `verifyEmail` |
 | `CartService` | `get`, `createOrGet`, `addItem`, `removeItem`, `extendExpiration` |
 | `CheckoutService` | `start`, `submit`, `saveCustomer`, `saveAnswers`, `getCartQuestions` |
