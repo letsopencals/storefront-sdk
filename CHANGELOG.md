@@ -1,5 +1,44 @@
 # Changelog
 
+## 0.5.0
+
+### Breaking
+
+- **Line prices: the SDK now sends `X-Api-Version: 2`.** `originalUnitPrice` is now the catalog price; the price
+  after pricing rules is the new `adjustedUnitPrice`; `catalogUnitPrice` is gone. Sites that total lines from
+  `originalUnitPrice` must switch to `adjustedUnitPrice` (or `discountedUnitPrice` after discounts). This covers
+  every cart, checkout, order and appointment line and its add-on lines (`CartItem`, `CartAddOnItem`,
+  `CheckoutStartCartItem`, `CheckoutOrderLineItem`, `OrderDetailLineItem`, `OrderListLineItem`,
+  `AppointmentDetailOrderItem`, `NestedOrderLineItem`, ... and their `*AddOn*` variants). On a line no pricing rule
+  changed, the numbers are the same as before. Totals and subtotals (`originalSubtotal`, `discountedSubtotal`,
+  `discountedTotal`, ...) are unchanged.
+
+  ```ts
+  // Before (0.4.x, API version 1): originalUnitPrice was the price after pricing rules
+  const lineTotal = item.originalUnitPrice * item.quantity;
+
+  // After (0.5.0, API version 2)
+  const lineTotal = item.adjustedUnitPrice * item.quantity;
+  const wasPrice = item.adjustedUnitPrice !== item.originalUnitPrice ? item.originalUnitPrice : null; // "was £150"
+  ```
+
+  To keep the old prices while you migrate, send version 1 yourself, for the client or for one call:
+  `client.setConfig({ headers: { 'X-Api-Version': '1' } })` (the client `setupOpencals` returns) or
+  `headers: { 'X-Api-Version': '1' }` on a call. The types and `z*` schemas describe version 2 only.
+
+### Added
+
+- **Slot prices.** `includePrice: true` on `ProductService.getCurrentAvailabilities` and `getNearestAvailability`
+  adds a `price` (`SlotPrice`: `amount`, `maxAmount`, `baseAmount`, `currency`, `labels`) to each slot: what one
+  attendee pays for that slot after the store's pricing rules.
+- **`ProductService.getPriceSchedule`**: a product's base price and the stretches of time where pricing rules change
+  it (`PriceSchedule`, `PriceScheduleSegment`, up to 31 days), for price legends and calendars.
+- **`adjustedUnitPrice`** and **`priceAdjustments`** (`PriceAdjustment`: each rule's customer `label` and its
+  `amount`, the rule's share of the whole line) on cart, checkout, order and appointment lines.
+  `adjustedUnitPrice` is also on add-on lines, where it equals `originalUnitPrice`.
+- `AppointmentRescheduleErrors`. A reschedule to a time the store prices differently re-prices the order line; the
+  difference shows on the order as `dueToPay` or `dueToRefund`.
+
 ## 0.4.0 (2026-12-19)
 
 ### Added

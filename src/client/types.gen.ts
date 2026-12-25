@@ -2675,9 +2675,13 @@ export type NestedOrderAddOnLineItem = {
      */
     externalId?: string | null;
     /**
-     * Original unit price
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice?: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice?: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
@@ -2887,17 +2891,17 @@ export type NestedOrderLineItem = {
      */
     externalId?: string | null;
     /**
-     * Original price of the item
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice?: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice?: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
     discountedUnitPrice?: number;
-    /**
-     * Catalog unit price the line was priced from when a pricing rule changed its price (a "was" price); null when no rule applied. originalUnitPrice is the price after rules.
-     */
-    catalogUnitPrice?: number | null;
     /**
      * Each pricing rule's share of the line's price, with the rule's customer label; empty when no rule applied
      */
@@ -3782,17 +3786,17 @@ export type AppointmentListItemOrderLineItem = {
      */
     externalId: string | null;
     /**
-     * Original price of the item
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
     discountedUnitPrice: number;
-    /**
-     * Catalog unit price the line was priced from when a pricing rule changed its price (a "was" price); null when no rule applied. originalUnitPrice is the price after rules.
-     */
-    catalogUnitPrice?: number | null;
     /**
      * Each pricing rule's share of the line's price, with the rule's customer label; empty when no rule applied
      */
@@ -5378,9 +5382,13 @@ export type AppointmentDetailOrderItemAddOn = {
      */
     externalId: string | null;
     /**
-     * Original unit price
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
@@ -5453,17 +5461,17 @@ export type AppointmentDetailOrderItem = {
      */
     externalId: string | null;
     /**
-     * Original price of the item
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
     discountedUnitPrice: number;
-    /**
-     * Catalog unit price the line was priced from when a pricing rule changed its price (a "was" price); null when no rule applied. originalUnitPrice is the price after rules.
-     */
-    catalogUnitPrice?: number | null;
     /**
      * Each pricing rule's share of the line's price, with the rule's customer label; empty when no rule applied
      */
@@ -5792,17 +5800,17 @@ export type AppointmentDetailOrderLineItem = {
      */
     externalId: string | null;
     /**
-     * Original price of the item
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
     discountedUnitPrice: number;
-    /**
-     * Catalog unit price the line was priced from when a pricing rule changed its price (a "was" price); null when no rule applied. originalUnitPrice is the price after rules.
-     */
-    catalogUnitPrice?: number | null;
     /**
      * Each pricing rule's share of the line's price, with the rule's customer label; empty when no rule applied
      */
@@ -7717,9 +7725,13 @@ export type OrderListAddOnLineItem = {
      */
     externalId: string | null;
     /**
-     * Original unit price
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
@@ -7792,17 +7804,17 @@ export type OrderListLineItem = {
      */
     externalId: string | null;
     /**
-     * Original price of the item
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
     discountedUnitPrice: number;
-    /**
-     * Catalog unit price the line was priced from when a pricing rule changed its price (a "was" price); null when no rule applied. originalUnitPrice is the price after rules.
-     */
-    catalogUnitPrice?: number | null;
     /**
      * Each pricing rule's share of the line's price, with the rule's customer label; empty when no rule applied
      */
@@ -8827,9 +8839,13 @@ export type OrderDetailAddOnLineItem = {
      */
     externalId: string | null;
     /**
-     * Original unit price
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
@@ -8937,17 +8953,17 @@ export type OrderDetailLineItem = {
      */
     externalId: string | null;
     /**
-     * Original price of the item
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
     discountedUnitPrice: number;
-    /**
-     * Catalog unit price the line was priced from when a pricing rule changed its price (a "was" price); null when no rule applied. originalUnitPrice is the price after rules.
-     */
-    catalogUnitPrice?: number | null;
     /**
      * Each pricing rule's share of the line's price, with the rule's customer label; empty when no rule applied
      */
@@ -10397,9 +10413,13 @@ export type CartAddOnItem = {
      */
     addOnId: string;
     /**
-     * Original unit price
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
@@ -10468,17 +10488,17 @@ export type CartItem = {
      */
     appointmentId: string;
     /**
-     * Original unit price
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
     discountedUnitPrice: number;
-    /**
-     * Catalog unit price the line was priced from when a pricing rule changed its price (a "was" price); null when no rule applied. originalUnitPrice is the price after rules.
-     */
-    catalogUnitPrice?: number | null;
     /**
      * Each pricing rule's share of the line's price, with the rule's customer label; empty when no rule applied
      */
@@ -11431,9 +11451,13 @@ export type CheckoutStartCartAddOnItem = {
      */
     addOnId: string;
     /**
-     * Original unit price
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
@@ -11502,17 +11526,17 @@ export type CheckoutStartCartItem = {
      */
     appointmentId: string;
     /**
-     * Original unit price
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
     discountedUnitPrice: number;
-    /**
-     * Catalog unit price the line was priced from when a pricing rule changed its price (a "was" price); null when no rule applied. originalUnitPrice is the price after rules.
-     */
-    catalogUnitPrice?: number | null;
     /**
      * Each pricing rule's share of the line's price, with the rule's customer label; empty when no rule applied
      */
@@ -12644,9 +12668,13 @@ export type CheckoutOrderAddOnLineItem = {
      */
     externalId: string | null;
     /**
-     * Original unit price
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
@@ -12754,17 +12782,17 @@ export type CheckoutOrderLineItem = {
      */
     externalId: string | null;
     /**
-     * Original price of the item
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
     discountedUnitPrice: number;
-    /**
-     * Catalog unit price the line was priced from when a pricing rule changed its price (a "was" price); null when no rule applied. originalUnitPrice is the price after rules.
-     */
-    catalogUnitPrice?: number | null;
     /**
      * Each pricing rule's share of the line's price, with the rule's customer label; empty when no rule applied
      */
