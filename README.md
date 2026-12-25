@@ -88,6 +88,24 @@ setupOpencals({
 The resolver runs for every request; return nothing to skip one (outside a request, background jobs). You can also
 set it per call: `headers: { 'X-Opencals-Buyer-Ip': ip }`. The header is ignored with a public key.
 
+### API version
+
+The SDK sends `X-Api-Version: 2` on every request, and its types describe version 2. Versions 1 and 2 differ
+only in the unit prices on cart, checkout, order and appointment lines (see [Line prices](#line-prices)). SDK
+versions before 0.5.0 send `1`.
+
+To keep version 1 for a while, override the header for the whole client or for one call. Per-call headers win over
+the client's:
+
+```ts
+const client = setupOpencals({ apiKey: 'spk_...' }); // returns the client
+client.setConfig({ headers: { 'X-Api-Version': '1' } }); // every request
+await CartService.get({ headers: { 'X-Cart-Id': cartId, 'X-Api-Version': '1' } }); // one call
+```
+
+With version 1 the responses no longer match the generated types: `adjustedUnitPrice` is missing and
+`originalUnitPrice` is the price after pricing rules, so the `z*` schemas reject those lines.
+
 ## Usage Examples
 
 ### Browse Products
@@ -112,6 +130,25 @@ const { data } = await ProductService.getCurrentAvailabilities({
   query: { date: '2026-06-15', staffMemberId: 'staff_456', locationId: 'loc_789' },
 });
 ```
+
+#### Slot prices
+
+Pass `includePrice: true` (on `getCurrentAvailabilities` and `getNearestAvailability`) to get a `price`
+(`SlotPrice`) on each slot: what one attendee pays for that slot after the store's pricing rules. `maxAmount` is
+set when the staff members or locations that can serve the slot cost different amounts (show "from" `amount`),
+`baseAmount` is the catalog price before rules, and `labels` holds the customer labels of the applied rules
+(e.g. "Off-peak"). The cart still quotes the final price.
+
+```ts
+const { data } = await ProductService.getCurrentAvailabilities({
+  path: { productId: 'prod_123' },
+  query: { date: '2026-06-15', duration: '7200', includePrice: true },
+});
+```
+
+`ProductService.getPriceSchedule({ path: { productId }, query: { from, to } })` returns a product's base price and
+the stretches of time where pricing rules change it (`PriceSchedule`, up to 31 days), for price legends and
+calendars.
 
 ### Cart & Checkout
 
@@ -168,6 +205,30 @@ const { data: result } = await CheckoutService.submit({
 // `paymentInstructions` to show on the thank-you page.
 if (result.paymentInstructions?.hostedInvoiceUrl) {
   // link the customer to the hosted invoice
+}
+```
+
+#### Line prices
+
+Cart, checkout, order and appointment lines (and their add-on lines) carry three unit prices, per attendee:
+
+| Field | Meaning |
+|---|---|
+| `originalUnitPrice` | The catalog price, as the merchant set it |
+| `adjustedUnitPrice` | After the store's pricing rules (off-peak, surcharges, set prices); on add-on lines, the same as `originalUnitPrice` |
+| `discountedUnitPrice` | After discounts (approximate; use the line totals for exact amounts) |
+
+`priceAdjustments` lists each rule's share of the whole line with its customer label (e.g. "Off-peak"). Add up
+line prices from `adjustedUnitPrice` (or `discountedUnitPrice` after discounts), or use the line and cart totals,
+which already include rules and discounts. Show a "was" price when a rule changed the line:
+
+```ts
+for (const item of cart.items) {
+  const changed = item.adjustedUnitPrice !== item.originalUnitPrice;
+  // e.g. "£100" or "was £150, now £100"
+  const label = changed
+    ? `was ${format(item.originalUnitPrice)}, now ${format(item.adjustedUnitPrice)}`
+    : format(item.adjustedUnitPrice);
 }
 ```
 
@@ -246,7 +307,7 @@ toLocalFromUtc('2025-06-15T14:00:00Z', 'America/New_York');
 
 | Service | Methods |
 |---------|---------|
-| `ProductService` | `list`, `get`, `getBySlug`, `getByExternalId`, `getCurrentAvailabilities`, `getCurrentAvailabilitiesMerged`, `getNearestAvailability` |
+| `ProductService` | `list`, `get`, `getBySlug`, `getByExternalId`, `getCurrentAvailabilities`, `getCurrentAvailabilitiesMerged`, `getNearestAvailability`, `getPriceSchedule` |
 | `AuthService` | `signIn`, `signUp`, `oauth`, `refresh`, `requestPasswordReset`, `resetPassword`, `requestEmailVerification`, `verifyEmail` |
 | `CartService` | `get`, `createOrGet`, `addItem`, `removeItem`, `extendExpiration` |
 | `CheckoutService` | `start`, `submit`, `saveCustomer`, `saveAnswers`, `getCartQuestions` |

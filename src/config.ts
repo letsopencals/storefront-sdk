@@ -11,6 +11,6 @@ export const createClientConfig: CreateClientConfig = (config) => ({
 		'https://api.opencals.com',
 	headers: {
 		...config?.headers,
-		'X-Api-Version': '1',
+		'X-Api-Version': '2',
 	},
 });

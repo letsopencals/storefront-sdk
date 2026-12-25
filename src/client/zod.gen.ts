@@ -314,6 +314,11 @@ export const zCheckoutCustomerInfo = z.object({
     emailVerified: z.boolean()
 });
 
+/**
+ * PRO_RATA: the minutes of a booking inside the stretch pay this rate. WHOLE_BOOKING: a booking that starts inside the stretch pays it for its whole length.
+ */
+export const zPriceScheduleSegmentMode = z.enum(['PRO_RATA', 'WHOLE_BOOKING']);
+
 export const zDeliveryAddress = z.object({
     id: z.string(),
     storeId: z.string(),
@@ -990,6 +995,11 @@ export const zNestedDeliveryAddress = z.object({
     formattedAddress: z.string().optional()
 });
 
+export const zPriceAdjustment = z.object({
+    label: z.string().nullable(),
+    amount: z.number()
+});
+
 export const zNestedImage = z.object({
     id: z.string().optional(),
     externalId: z.string().nullish(),
@@ -1347,7 +1357,9 @@ export const zAppointmentListItemOrderLineItem = z.object({
     appointmentId: z.string().nullable(),
     externalId: z.string().nullable(),
     originalUnitPrice: z.number(),
+    adjustedUnitPrice: z.number(),
     discountedUnitPrice: z.number(),
+    priceAdjustments: z.array(zPriceAdjustment).optional(),
     unitTaxAmount: z.number(),
     quantity: z.number(),
     createdAt: z.string().datetime(),
@@ -1848,6 +1860,7 @@ export const zAppointmentDetailOrderItemAddOn = z.object({
     addOnId: z.string(),
     externalId: z.string().nullable(),
     originalUnitPrice: z.number(),
+    adjustedUnitPrice: z.number(),
     discountedUnitPrice: z.number(),
     unitTaxAmount: z.number(),
     quantity: z.number(),
@@ -2187,6 +2200,14 @@ export const zCreateOrderAppointmentsSettings = z.object({
     notifyCustomer: z.boolean().nullish()
 });
 
+export const zSlotPrice = z.object({
+    amount: z.number(),
+    maxAmount: z.number().nullable(),
+    baseAmount: z.number(),
+    currency: z.string(),
+    labels: z.array(z.string())
+});
+
 export const zCurrentAvailabilitySlot = z.object({
     productId: z.string(),
     fromDate: z.string(),
@@ -2196,7 +2217,8 @@ export const zCurrentAvailabilitySlot = z.object({
     staffMemberIds: z.array(z.string()).nullish(),
     locationIds: z.array(z.string()).nullish(),
     attendees: z.number(),
-    maxAttendees: z.number()
+    maxAttendees: z.number(),
+    price: zSlotPrice.optional()
 });
 
 export const zOrderListCustomer = z.object({
@@ -2377,6 +2399,7 @@ export const zOrderListAddOnLineItem = z.object({
     addOnId: z.string(),
     externalId: z.string().nullable(),
     originalUnitPrice: z.number(),
+    adjustedUnitPrice: z.number(),
     discountedUnitPrice: z.number(),
     unitTaxAmount: z.number(),
     quantity: z.number(),
@@ -2615,6 +2638,7 @@ export const zOrderDetailAddOnLineItem = z.object({
     addOnId: z.string(),
     externalId: z.string().nullable(),
     originalUnitPrice: z.number(),
+    adjustedUnitPrice: z.number(),
     discountedUnitPrice: z.number(),
     unitTaxAmount: z.number(),
     quantity: z.number(),
@@ -3051,6 +3075,7 @@ export const zCartAddOnItem = z.object({
     cartItemId: z.string(),
     addOnId: z.string(),
     originalUnitPrice: z.number(),
+    adjustedUnitPrice: z.number(),
     discountedUnitPrice: z.number(),
     unitTaxAmount: z.number(),
     quantity: z.number(),
@@ -3290,6 +3315,7 @@ export const zCheckoutStartCartAddOnItem = z.object({
     cartItemId: z.string(),
     addOnId: z.string(),
     originalUnitPrice: z.number(),
+    adjustedUnitPrice: z.number(),
     discountedUnitPrice: z.number(),
     unitTaxAmount: z.number(),
     quantity: z.number(),
@@ -3591,6 +3617,7 @@ export const zCheckoutOrderAddOnLineItem = z.object({
     addOnId: z.string(),
     externalId: z.string().nullable(),
     originalUnitPrice: z.number(),
+    adjustedUnitPrice: z.number(),
     discountedUnitPrice: z.number(),
     unitTaxAmount: z.number(),
     quantity: z.number(),
@@ -4153,7 +4180,8 @@ export const zAvailabilitySlot = z.object({
     fromDate: z.string(),
     fromTime: z.string(),
     toDate: z.string(),
-    toTime: z.string()
+    toTime: z.string(),
+    price: zSlotPrice.optional()
 });
 
 export const zProductSlugVariantStaffMemberLocation = z.object({
@@ -5720,6 +5748,24 @@ export const zProductListItemResponse = z.object({
     variants: z.array(zProductListVariant)
 });
 
+export const zPriceScheduleSegment = z.object({
+    from: z.string().datetime(),
+    to: z.string().datetime(),
+    mode: zPriceScheduleSegmentMode,
+    ratePerHour: z.number().nullable(),
+    pricePerBooking: z.number().nullable(),
+    labels: z.array(z.string())
+});
+
+export const zPriceSchedule = z.object({
+    currency: z.string(),
+    baseDurationSeconds: z.number(),
+    basePrice: z.number(),
+    basePricePerHour: z.number(),
+    timezone: z.string(),
+    segments: z.array(zPriceScheduleSegment)
+});
+
 export const zAddOnListProduct = z.object({
     id: z.string(),
     productId: z.string(),
@@ -7041,6 +7087,7 @@ export const zNestedOrderAddOnLineItem: z.AnyZodObject = z.object({
     addOnId: z.string().optional(),
     externalId: z.string().nullish(),
     originalUnitPrice: z.number().optional(),
+    adjustedUnitPrice: z.number().optional(),
     discountedUnitPrice: z.number().optional(),
     unitTaxAmount: z.number().optional(),
     quantity: z.number().optional(),
@@ -7103,7 +7150,9 @@ export const zNestedOrderLineItem: z.AnyZodObject = z.object({
     appointmentId: z.string().nullish(),
     externalId: z.string().nullish(),
     originalUnitPrice: z.number().optional(),
+    adjustedUnitPrice: z.number().optional(),
     discountedUnitPrice: z.number().optional(),
+    priceAdjustments: z.array(zPriceAdjustment).optional(),
     unitTaxAmount: z.number().optional(),
     quantity: z.number().nullish(),
     createdAt: z.string().datetime().optional(),
@@ -7321,7 +7370,9 @@ export const zAppointmentDetailOrderItem = z.object({
     appointmentId: z.string().nullable(),
     externalId: z.string().nullable(),
     originalUnitPrice: z.number(),
+    adjustedUnitPrice: z.number(),
     discountedUnitPrice: z.number(),
+    priceAdjustments: z.array(zPriceAdjustment).optional(),
     unitTaxAmount: z.number(),
     quantity: z.number(),
     createdAt: z.string().datetime(),
@@ -7418,7 +7469,9 @@ export const zAppointmentDetailOrderLineItem = z.object({
     appointmentId: z.string().nullable(),
     externalId: z.string().nullable(),
     originalUnitPrice: z.number(),
+    adjustedUnitPrice: z.number(),
     discountedUnitPrice: z.number(),
+    priceAdjustments: z.array(zPriceAdjustment).optional(),
     unitTaxAmount: z.number(),
     quantity: z.number(),
     createdAt: z.string().datetime(),
@@ -7562,7 +7615,9 @@ export const zOrderListLineItem = z.object({
     appointmentId: z.string().nullable(),
     externalId: z.string().nullable(),
     originalUnitPrice: z.number(),
+    adjustedUnitPrice: z.number(),
     discountedUnitPrice: z.number(),
+    priceAdjustments: z.array(zPriceAdjustment).optional(),
     unitTaxAmount: z.number(),
     quantity: z.number(),
     createdAt: z.string().datetime(),
@@ -7697,7 +7752,9 @@ export const zOrderDetailLineItem = z.object({
     appointmentId: z.string().nullable(),
     externalId: z.string().nullable(),
     originalUnitPrice: z.number(),
+    adjustedUnitPrice: z.number(),
     discountedUnitPrice: z.number(),
+    priceAdjustments: z.array(zPriceAdjustment).optional(),
     unitTaxAmount: z.number(),
     quantity: z.number(),
     createdAt: z.string().datetime(),
@@ -7835,7 +7892,9 @@ export const zCartItem = z.object({
     cartId: z.string(),
     appointmentId: z.string(),
     originalUnitPrice: z.number(),
+    adjustedUnitPrice: z.number(),
     discountedUnitPrice: z.number(),
+    priceAdjustments: z.array(zPriceAdjustment).optional(),
     unitTaxAmount: z.number(),
     quantity: z.number(),
     createdAt: z.string().datetime(),
@@ -7941,7 +8000,9 @@ export const zCheckoutStartCartItem = z.object({
     cartId: z.string(),
     appointmentId: z.string(),
     originalUnitPrice: z.number(),
+    adjustedUnitPrice: z.number(),
     discountedUnitPrice: z.number(),
+    priceAdjustments: z.array(zPriceAdjustment).optional(),
     unitTaxAmount: z.number(),
     quantity: z.number(),
     createdAt: z.string().datetime(),
@@ -8061,7 +8122,9 @@ export const zCheckoutOrderLineItem = z.object({
     appointmentId: z.string().nullable(),
     externalId: z.string().nullable(),
     originalUnitPrice: z.number(),
+    adjustedUnitPrice: z.number(),
     discountedUnitPrice: z.number(),
+    priceAdjustments: z.array(zPriceAdjustment).optional(),
     unitTaxAmount: z.number(),
     quantity: z.number(),
     createdAt: z.string().datetime(),
@@ -8377,7 +8440,8 @@ export const zProductGetNearestAvailabilityPath = z.object({
 
 export const zProductGetNearestAvailabilityQuery = z.object({
     locationId: z.string().optional(),
-    staffMemberId: z.string().optional()
+    staffMemberId: z.string().optional(),
+    includePrice: z.boolean().optional()
 });
 
 export const zProductGetNearestAvailabilityResponse = z.union([
@@ -8395,7 +8459,8 @@ export const zProductGetCurrentAvailabilitiesQuery = z.object({
     staffMemberId: z.string().optional(),
     timezone: z.string().optional(),
     duration: z.string().optional(),
-    excludeAppointmentId: z.string().optional()
+    excludeAppointmentId: z.string().optional(),
+    includePrice: z.boolean().optional()
 });
 
 /**
@@ -8419,6 +8484,23 @@ export const zProductGetCurrentAvailabilitiesMergedQuery = z.object({
  * Availability ranges
  */
 export const zProductGetCurrentAvailabilitiesMergedResponse = z.array(zCurrentAvailabilitySlot);
+
+export const zProductGetPriceSchedulePath = z.object({
+    productId: z.string()
+});
+
+export const zProductGetPriceScheduleQuery = z.object({
+    from: z.string(),
+    to: z.string(),
+    locationId: z.string().optional(),
+    staffMemberId: z.string().optional(),
+    timezone: z.string().optional()
+});
+
+/**
+ * Price schedule
+ */
+export const zProductGetPriceScheduleResponse = zPriceSchedule;
 
 export const zProductListAddOnsPath = z.object({
     productId: z.string()
