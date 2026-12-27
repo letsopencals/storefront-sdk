@@ -296,6 +296,11 @@ export type CheckoutCustomerInfo = {
     emailVerified: boolean;
 };
 
+/**
+ * PRO_RATA: the minutes of a booking inside the stretch pay this rate. WHOLE_BOOKING: a booking that starts inside the stretch pays it for its whole length.
+ */
+export type PriceScheduleSegmentMode = 'PRO_RATA' | 'WHOLE_BOOKING';
+
 export type ExistingOrderCustomer = {
     /**
      * Which customer shape this is. Send `'existing'` with checkout (start and save-customer) and storefront orders.
@@ -1806,6 +1811,17 @@ export type NestedDeliveryAddress = {
     formattedAddress?: string;
 };
 
+export type PriceAdjustment = {
+    /**
+     * The rule's customer label (e.g. "Off-peak"); null when the rule has none
+     */
+    label: string | null;
+    /**
+     * The rule's share of the line's price, whole line (negative lowers it)
+     */
+    amount: number;
+};
+
 export type NestedImage = {
     /**
      * Unique identifier
@@ -2659,9 +2675,13 @@ export type NestedOrderAddOnLineItem = {
      */
     externalId?: string | null;
     /**
-     * Original unit price
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice?: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice?: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
@@ -2871,13 +2891,21 @@ export type NestedOrderLineItem = {
      */
     externalId?: string | null;
     /**
-     * Original price of the item
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice?: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice?: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
     discountedUnitPrice?: number;
+    /**
+     * Each pricing rule's share of the line's price, with the rule's customer label; empty when no rule applied
+     */
+    priceAdjustments?: Array<PriceAdjustment>;
     /**
      * Tax amount per unit (approximate — use the line totals for exact amounts)
      */
@@ -3758,13 +3786,21 @@ export type AppointmentListItemOrderLineItem = {
      */
     externalId: string | null;
     /**
-     * Original price of the item
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
     discountedUnitPrice: number;
+    /**
+     * Each pricing rule's share of the line's price, with the rule's customer label; empty when no rule applied
+     */
+    priceAdjustments?: Array<PriceAdjustment>;
     /**
      * Tax amount per unit (approximate — use the line totals for exact amounts)
      */
@@ -5346,9 +5382,13 @@ export type AppointmentDetailOrderItemAddOn = {
      */
     externalId: string | null;
     /**
-     * Original unit price
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
@@ -5421,13 +5461,21 @@ export type AppointmentDetailOrderItem = {
      */
     externalId: string | null;
     /**
-     * Original price of the item
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
     discountedUnitPrice: number;
+    /**
+     * Each pricing rule's share of the line's price, with the rule's customer label; empty when no rule applied
+     */
+    priceAdjustments?: Array<PriceAdjustment>;
     /**
      * Tax amount per unit (approximate — use the line totals for exact amounts)
      */
@@ -5752,13 +5800,21 @@ export type AppointmentDetailOrderLineItem = {
      */
     externalId: string | null;
     /**
-     * Original price of the item
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
     discountedUnitPrice: number;
+    /**
+     * Each pricing rule's share of the line's price, with the rule's customer label; empty when no rule applied
+     */
+    priceAdjustments?: Array<PriceAdjustment>;
     /**
      * Tax amount per unit (approximate — use the line totals for exact amounts)
      */
@@ -6997,6 +7053,29 @@ export type CreateOrderAppointmentsSettings = {
     notifyCustomer?: boolean | null;
 };
 
+export type SlotPrice = {
+    /**
+     * Price of the slot for one attendee over its length. When several staff members or locations can serve the slot and their prices differ, the lowest ("from").
+     */
+    amount: number;
+    /**
+     * The highest price across the staff members and locations that can serve the slot, or null when they all cost the same
+     */
+    maxAmount: number | null;
+    /**
+     * The catalog price over the same length, before pricing rules
+     */
+    baseAmount: number;
+    /**
+     * ISO 4217 currency code of the store
+     */
+    currency: string;
+    /**
+     * Customer labels of the pricing rules behind `amount` (e.g. "Off-peak"); empty when none applies or a rule has no label
+     */
+    labels: Array<string>;
+};
+
 export type CurrentAvailabilitySlot = {
     /**
      * ID of the product this slot belongs to
@@ -7034,6 +7113,10 @@ export type CurrentAvailabilitySlot = {
      * Maximum attendees capacity for this product
      */
     maxAttendees: number;
+    /**
+     * Price of the slot; only sent when the request has includePrice=true
+     */
+    price?: SlotPrice;
 };
 
 export type OrderListCustomer = {
@@ -7642,9 +7725,13 @@ export type OrderListAddOnLineItem = {
      */
     externalId: string | null;
     /**
-     * Original unit price
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
@@ -7717,13 +7804,21 @@ export type OrderListLineItem = {
      */
     externalId: string | null;
     /**
-     * Original price of the item
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
     discountedUnitPrice: number;
+    /**
+     * Each pricing rule's share of the line's price, with the rule's customer label; empty when no rule applied
+     */
+    priceAdjustments?: Array<PriceAdjustment>;
     /**
      * Tax amount per unit (approximate — use the line totals for exact amounts)
      */
@@ -8744,9 +8839,13 @@ export type OrderDetailAddOnLineItem = {
      */
     externalId: string | null;
     /**
-     * Original unit price
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
@@ -8854,13 +8953,21 @@ export type OrderDetailLineItem = {
      */
     externalId: string | null;
     /**
-     * Original price of the item
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
     discountedUnitPrice: number;
+    /**
+     * Each pricing rule's share of the line's price, with the rule's customer label; empty when no rule applied
+     */
+    priceAdjustments?: Array<PriceAdjustment>;
     /**
      * Tax amount per unit (approximate — use the line totals for exact amounts)
      */
@@ -10306,9 +10413,13 @@ export type CartAddOnItem = {
      */
     addOnId: string;
     /**
-     * Original unit price
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
@@ -10377,13 +10488,21 @@ export type CartItem = {
      */
     appointmentId: string;
     /**
-     * Original unit price
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
     discountedUnitPrice: number;
+    /**
+     * Each pricing rule's share of the line's price, with the rule's customer label; empty when no rule applied
+     */
+    priceAdjustments?: Array<PriceAdjustment>;
     /**
      * Tax amount per unit (approximate — use the line totals for exact amounts)
      */
@@ -11332,9 +11451,13 @@ export type CheckoutStartCartAddOnItem = {
      */
     addOnId: string;
     /**
-     * Original unit price
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
@@ -11403,13 +11526,21 @@ export type CheckoutStartCartItem = {
      */
     appointmentId: string;
     /**
-     * Original unit price
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
     discountedUnitPrice: number;
+    /**
+     * Each pricing rule's share of the line's price, with the rule's customer label; empty when no rule applied
+     */
+    priceAdjustments?: Array<PriceAdjustment>;
     /**
      * Tax amount per unit (approximate — use the line totals for exact amounts)
      */
@@ -12537,9 +12668,13 @@ export type CheckoutOrderAddOnLineItem = {
      */
     externalId: string | null;
     /**
-     * Original unit price
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
@@ -12647,13 +12782,21 @@ export type CheckoutOrderLineItem = {
      */
     externalId: string | null;
     /**
-     * Original price of the item
+     * Unit price from the catalog, before pricing rules and discounts. With `X-Api-Version: 1` it is the price after pricing rules instead.
      */
     originalUnitPrice: number;
+    /**
+     * Unit price after pricing rules (an increase, a decrease or a set price), before discounts; equal to `originalUnitPrice` when no rule applied. Not sent with `X-Api-Version: 1`.
+     */
+    adjustedUnitPrice: number;
     /**
      * Discounted price per unit (approximate — use the line totals for exact amounts)
      */
     discountedUnitPrice: number;
+    /**
+     * Each pricing rule's share of the line's price, with the rule's customer label; empty when no rule applied
+     */
+    priceAdjustments?: Array<PriceAdjustment>;
     /**
      * Tax amount per unit (approximate — use the line totals for exact amounts)
      */
@@ -13983,6 +14126,10 @@ export type AvailabilitySlot = {
      * End time of the slot (HH:MM:SS, UTC)
      */
     toTime: string;
+    /**
+     * Price of the slot; only sent when the request has includePrice=true
+     */
+    price?: SlotPrice;
 };
 
 export type ProductSlugVariantStaffMemberLocation = {
@@ -17397,6 +17544,57 @@ export type ProductListItemResponse = {
     variants: Array<ProductListVariant>;
 };
 
+export type PriceScheduleSegment = {
+    /**
+     * Start of the stretch (UTC, inclusive)
+     */
+    from: string;
+    /**
+     * End of the stretch (UTC, exclusive)
+     */
+    to: string;
+    mode: PriceScheduleSegmentMode;
+    /**
+     * Price per attendee per hour in the stretch; null when the stretch has a price per booking instead
+     */
+    ratePerHour: number | null;
+    /**
+     * Price per attendee of a booking of one base duration starting in the stretch, when a per-booking amount applies; otherwise null
+     */
+    pricePerBooking: number | null;
+    /**
+     * Customer labels of the pricing rules behind the price (e.g. "Off-peak"); empty when none has one
+     */
+    labels: Array<string>;
+};
+
+export type PriceSchedule = {
+    /**
+     * ISO 4217 currency code of the store
+     */
+    currency: string;
+    /**
+     * Base duration of the service in seconds (its billing unit)
+     */
+    baseDurationSeconds: number;
+    /**
+     * Catalog price per attendee for one base duration
+     */
+    basePrice: number;
+    /**
+     * Catalog price per attendee per hour
+     */
+    basePricePerHour: number;
+    /**
+     * IANA timezone the from/to dates were read in (the request timezone, else the booking timezone)
+     */
+    timezone: string;
+    /**
+     * Stretches where the price differs from the base price, in time order
+     */
+    segments: Array<PriceScheduleSegment>;
+};
+
 export type AddOnListProduct = {
     /**
      * Unique identifier for the product
@@ -20277,6 +20475,13 @@ export type AppointmentRescheduleData = {
     url: '/storefront/appointments/{appointmentId}/reschedule';
 };
 
+export type AppointmentRescheduleErrors = {
+    /**
+     * A new time of another length or outside the reschedule window; APPOINTMENT_IN_CART while the booking is still in a customer's active cart (it can be moved once it is paid or the cart expires)
+     */
+    400: unknown;
+};
+
 export type AppointmentRescheduleResponses = {
     /**
      * The rescheduled appointment details
@@ -21012,6 +21217,10 @@ export type ProductGetNearestAvailabilityData = {
          * Filter by staff member ID
          */
         staffMemberId?: string;
+        /**
+         * true: each slot also carries its price for one attendee (`price`). Omitted or anything else: no price, as before.
+         */
+        includePrice?: boolean;
     };
     url: '/storefront/products/{productId}/nearest-availability';
 };
@@ -21069,6 +21278,10 @@ export type ProductGetCurrentAvailabilitiesData = {
          * Appointment to exclude from the busy overlay. Pass the appointment being moved when rescheduling so its own slot is not treated as taken. Honoured only for an appointment in this store; otherwise ignored.
          */
         excludeAppointmentId?: string;
+        /**
+         * true: each slot also carries its price for one attendee (`price`). Omitted or anything else: no price, as before.
+         */
+        includePrice?: boolean;
     };
     url: '/storefront/products/{productId}/current-availabilities';
 };
@@ -21137,6 +21350,55 @@ export type ProductGetCurrentAvailabilitiesMergedResponses = {
 };
 
 export type ProductGetCurrentAvailabilitiesMergedResponse = ProductGetCurrentAvailabilitiesMergedResponses[keyof ProductGetCurrentAvailabilitiesMergedResponses];
+
+export type ProductGetPriceScheduleData = {
+    body?: never;
+    path: {
+        /**
+         * ID of the product
+         */
+        productId: string;
+    };
+    query: {
+        /**
+         * First local date (YYYY-MM-DD)
+         */
+        from: string;
+        /**
+         * Last local date (YYYY-MM-DD, included); at most 31 days in all
+         */
+        to: string;
+        /**
+         * Price the schedule at this location (rules for other locations are left out)
+         */
+        locationId?: string;
+        /**
+         * Price the schedule for this staff member (rules for other staff members are left out)
+         */
+        staffMemberId?: string;
+        /**
+         * IANA timezone the dates are read in; defaults to the service's booking timezone
+         */
+        timezone?: string;
+    };
+    url: '/storefront/products/{productId}/price-schedule';
+};
+
+export type ProductGetPriceScheduleErrors = {
+    /**
+     * Product, location or staff member not found in this store
+     */
+    404: unknown;
+};
+
+export type ProductGetPriceScheduleResponses = {
+    /**
+     * Price schedule
+     */
+    200: PriceSchedule;
+};
+
+export type ProductGetPriceScheduleResponse = ProductGetPriceScheduleResponses[keyof ProductGetPriceScheduleResponses];
 
 export type ProductListAddOnsData = {
     body?: never;
